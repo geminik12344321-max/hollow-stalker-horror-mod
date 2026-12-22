@@ -163,6 +163,20 @@ export function isWoodenTrapdoor(block) {
   return isTrapdoorBlock(block) && id !== "minecraft:iron_trapdoor";
 }
 
+export function isBedBlock(block) {
+  const id = safeTypeId(block);
+  return id === "minecraft:bed" || id.endsWith("_bed");
+}
+
+export function isFenceGateBlock(block) {
+  return safeTypeId(block).includes("fence_gate");
+}
+
+export function isStairOrSlab(block) {
+  const id = safeTypeId(block);
+  return id.includes("_stairs") || id.includes("_slab");
+}
+
 export function isLadderBlock(block) {
   const id = safeTypeId(block);
   return id === "minecraft:ladder" || id === "minecraft:vine" || id === "minecraft:scaffolding";
@@ -217,6 +231,8 @@ export function isSolid(block) {
     const id = block.typeId;
     if (PASSABLE_IDS.has(id)) return false;
     if (id.includes("door") || id.includes("glass_pane") || id.includes("trapdoor")) return false;
+    if (id.includes("fence_gate") && isDoorOpen(block)) return false;
+    if (id.includes("carpet") || id.includes("pressure_plate") || id.includes("banner") || id.includes("sign") || id.includes("button") || id.includes("lever")) return false;
     if (id.includes("sapling") || id.includes("flower") || id.includes("mushroom") || id.includes("rail")) return false;
     return true;
   } catch {

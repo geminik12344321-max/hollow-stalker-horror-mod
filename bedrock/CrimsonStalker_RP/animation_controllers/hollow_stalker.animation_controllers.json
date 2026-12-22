@@ -8,7 +8,7 @@
           "animations": [
             "idle"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_stalk_move": "q.property('hollowstalker:state') == 1"
@@ -90,6 +90,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -102,7 +126,7 @@
               "idle": "q.ground_speed <= 0.05"
             }
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -184,6 +208,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -191,7 +239,7 @@
           "animations": [
             "peek_left"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -273,6 +321,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -280,7 +352,7 @@
           "animations": [
             "peek_right"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -362,6 +434,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -369,7 +465,7 @@
           "animations": [
             "retreat_vanish"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -451,6 +547,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -458,7 +578,7 @@
           "animations": [
             "wave_far"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -540,6 +660,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -547,7 +691,7 @@
           "animations": [
             "chase_run"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -629,6 +773,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -636,7 +804,7 @@
           "animations": [
             "door_bang"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -718,6 +886,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -725,7 +917,7 @@
           "animations": [
             "trapdoor_open"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -807,6 +999,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -814,7 +1030,7 @@
           "animations": [
             "climb_ladder"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -896,6 +1112,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -903,7 +1143,7 @@
           "animations": [
             "climb_blocks"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -985,6 +1225,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -992,7 +1256,7 @@
           "animations": [
             "attack"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1074,6 +1338,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1081,7 +1369,7 @@
           "animations": [
             "crawl_tunnel"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1163,6 +1451,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1170,7 +1482,7 @@
           "animations": [
             "crawl_emerge"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1252,6 +1564,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1259,7 +1595,7 @@
           "animations": [
             "window_watch"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1341,6 +1677,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1348,7 +1708,7 @@
           "animations": [
             "tree_peek_wave_left"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1430,6 +1790,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1437,7 +1821,7 @@
           "animations": [
             "tree_peek_wave_right"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1519,6 +1903,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1526,7 +1934,7 @@
           "animations": [
             "tree_hide"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1608,6 +2016,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1615,7 +2047,7 @@
           "animations": [
             "idle"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1697,6 +2129,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1704,7 +2160,7 @@
           "animations": [
             "quadruped_sprint"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1786,6 +2242,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1793,7 +2273,7 @@
           "animations": [
             "squeeze_through"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1875,6 +2355,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1882,7 +2386,7 @@
           "animations": [
             "window_break_enter"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -1964,6 +2468,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -1971,7 +2499,7 @@
           "animations": [
             "water_sprint"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2053,6 +2581,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -2060,7 +2612,7 @@
           "animations": [
             "water_reach"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2142,6 +2694,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -2149,7 +2725,7 @@
           "animations": [
             "swim_chase"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2231,6 +2807,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -2238,7 +2838,7 @@
           "animations": [
             "bed_door_open"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2320,6 +2920,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -2327,7 +2951,7 @@
           "animations": [
             "climb_blocks"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2409,6 +3033,30 @@
             },
             {
               "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
             }
           ]
         },
@@ -2416,7 +3064,7 @@
           "animations": [
             "decapitate_kill"
           ],
-          "blend_transition": 0.14,
+          "blend_transition": 0.12,
           "transitions": [
             {
               "s_idle": "q.property('hollowstalker:state') == 0"
@@ -2498,6 +3146,934 @@
             },
             {
               "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_head_twitch": {
+          "animations": [
+            "head_twitch_crack"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_drag_crawl": {
+          "animations": [
+            "ground_drag_crawl"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_spider_crouch": {
+          "animations": [
+            "spider_crouch_stalk"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_beckon": {
+          "animations": [
+            "sky_reach_beckon"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_slump": {
+          "animations": [
+            "door_frame_slump"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_frenzy": {
+          "animations": [
+            "frenzy_lunge"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_chest_scream": {
+          "animations": [
+            "chest_rip_scream"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_jerky_walk": "q.property('hollowstalker:state') == 35"
+            }
+          ]
+        },
+        "s_jerky_walk": {
+          "animations": [
+            "jerky_stutter_walk"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "s_idle": "q.property('hollowstalker:state') == 0"
+            },
+            {
+              "s_stalk_move": "q.property('hollowstalker:state') == 1"
+            },
+            {
+              "s_peek_left": "q.property('hollowstalker:state') == 2"
+            },
+            {
+              "s_peek_right": "q.property('hollowstalker:state') == 3"
+            },
+            {
+              "s_vanish": "q.property('hollowstalker:state') == 4"
+            },
+            {
+              "s_wave_far": "q.property('hollowstalker:state') == 5"
+            },
+            {
+              "s_chase": "q.property('hollowstalker:state') == 6"
+            },
+            {
+              "s_door_bang": "q.property('hollowstalker:state') == 7"
+            },
+            {
+              "s_trapdoor": "q.property('hollowstalker:state') == 8"
+            },
+            {
+              "s_climb_ladder": "q.property('hollowstalker:state') == 9"
+            },
+            {
+              "s_climb_blocks": "q.property('hollowstalker:state') == 10"
+            },
+            {
+              "s_attack": "q.property('hollowstalker:state') == 11"
+            },
+            {
+              "s_crawl": "q.property('hollowstalker:state') == 12"
+            },
+            {
+              "s_emerge": "q.property('hollowstalker:state') == 13"
+            },
+            {
+              "s_window_watch": "q.property('hollowstalker:state') == 14"
+            },
+            {
+              "s_tree_wave_left": "q.property('hollowstalker:state') == 15"
+            },
+            {
+              "s_tree_wave_right": "q.property('hollowstalker:state') == 16"
+            },
+            {
+              "s_tree_hide": "q.property('hollowstalker:state') == 17"
+            },
+            {
+              "s_stare": "q.property('hollowstalker:state') == 18"
+            },
+            {
+              "s_quadruped": "q.property('hollowstalker:state') == 19"
+            },
+            {
+              "s_squeeze": "q.property('hollowstalker:state') == 20"
+            },
+            {
+              "s_window_enter": "q.property('hollowstalker:state') == 21"
+            },
+            {
+              "s_water_sprint": "q.property('hollowstalker:state') == 22"
+            },
+            {
+              "s_water_reach": "q.property('hollowstalker:state') == 23"
+            },
+            {
+              "s_swim_chase": "q.property('hollowstalker:state') == 24"
+            },
+            {
+              "s_bed_door": "q.property('hollowstalker:state') == 25"
+            },
+            {
+              "s_wall_walk": "q.property('hollowstalker:state') == 26"
+            },
+            {
+              "s_decapitate": "q.property('hollowstalker:state') == 27"
+            },
+            {
+              "s_head_twitch": "q.property('hollowstalker:state') == 28"
+            },
+            {
+              "s_drag_crawl": "q.property('hollowstalker:state') == 29"
+            },
+            {
+              "s_spider_crouch": "q.property('hollowstalker:state') == 30"
+            },
+            {
+              "s_beckon": "q.property('hollowstalker:state') == 31"
+            },
+            {
+              "s_slump": "q.property('hollowstalker:state') == 32"
+            },
+            {
+              "s_frenzy": "q.property('hollowstalker:state') == 33"
+            },
+            {
+              "s_chest_scream": "q.property('hollowstalker:state') == 34"
             }
           ]
         }

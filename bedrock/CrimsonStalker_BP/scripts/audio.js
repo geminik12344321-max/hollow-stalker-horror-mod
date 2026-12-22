@@ -1,8 +1,10 @@
 // scripts_src/audio.js
-// Mutually exclusive horror music controller using Bedrock /music channel:
-// - Normal gameplay: Folder 10 (gameplay_ambient) loops continuously
+// Mutually exclusive horror music controller using Bedrock /music channel.
+// STRICTLY uses ONLY user-provided audio from Folders 9, 10, 11, and 12:
+// - Normal gameplay: Folder 10 (gameplay_ambient_1.ogg) loops continuously
 // - Stalker nearby (<= 56 blocks, not vanishing): shuffled bag over all 5 Folder 9 approach tracks
-// - One-time "I SEE YOU" book event: 15s (300 ticks) strange_book_music, then returns to ambient
+// - One-time "I SEE YOU" book event: Folder 12 (book_i_see_you.ogg, 2.55s = 51 ticks),
+//   starts when the title appears and stops cleanly when the title disappears!
 import { runCmd } from "./util.js";
 
 const APPROACH_TRIGGER_DIST = 56.0;
@@ -20,12 +22,13 @@ function getState(id) {
   let st = playerStates.get(id);
   if (!st) {
     st = {
-      mode: "none", // "none" | "ambient" | "approach" | "strange"
+      mode: "none", // "none" | "ambient" | "approach" | "book"
       bag: [],
       lastIdx: -1,
       trackElapsedSec: 0,
       trackLenSec: 0,
-      strangeTicksLeft: 0,
+      bookTicksLeft: 0,
+      playerRef: undefined,
     };
     playerStates.set(id, st);
   }
@@ -57,39 +60,54 @@ export function resetAudio(player) {
   st.mode = "none";
   st.trackElapsedSec = 0;
   st.trackLenSec = 0;
-  st.strangeTicksLeft = 0;
+  st.bookTicksLeft = 0;
+  st.playerRef = player;
 }
 
 export function removeAudio(playerId) {
   playerStates.delete(playerId);
 }
 
-export function startStrangeMusic(player) {
+// Plays Folder 12 sound synced to the exact duration of the "I SEE YOU" title (default 51 ticks = 2.55s)
+export function startBookSound(player, durationTicks = 51) {
   const st = getState(player.id);
-  st.mode = "strange";
-  st.strangeTicksLeft = 300; // 15.0 seconds at 20 TPS
+  st.mode = "book";
+  st.bookTicksLeft = durationTicks;
   st.trackElapsedSec = 0;
-  st.trackLenSec = 15.2;
-  runCmd(player, "music stop 0.2");
-  runCmd(player, "music play hollowstalker.strange_book_music 0.88 0 play_once");
+  st.trackLenSec = 0;
+  st.playerRef = player;
+  runCmd(player, "music stop 0.05");
+  runCmd(player, "music play hollowstalker.book_i_see_you 1.0 0 play_once");
+}
+
+// Called every 1 tick so the Folder 12 book sound cuts off cleanly the exact tick the title disappears
+export function tickAudioFast() {
+  for (const [id, st] of playerStates.entries()) {
+    if (st.bookTicksLeft <= 0) continue;
+    st.bookTicksLeft--;
+    if (st.bookTicksLeft <= 0) {
+      st.bookTicksLeft = 0;
+      st.mode = "none";
+      const p = st.playerRef;
+      if (p) {
+        try {
+          if (p.isValid()) runCmd(p, "music stop 0.15");
+        } catch {
+          playerStates.delete(id);
+        }
+      }
+    }
+  }
 }
 
 // Called every 20 ticks (1 second) per player
 export function tickAudio(player, stalkerList, getStalkerState) {
   try {
     const st = getState(player.id);
+    st.playerRef = player;
 
-    // Priority: 15-second strange music from reading "I SEE YOU" book
-    if (st.strangeTicksLeft > 0) {
-      st.strangeTicksLeft -= 20;
-      if (st.strangeTicksLeft <= 0) {
-        st.strangeTicksLeft = 0;
-        st.mode = "none";
-        runCmd(player, "music stop 0.5");
-      } else {
-        return;
-      }
-    }
+    // While the "I SEE YOU" title & Folder 12 sound are active, do not override channel
+    if (st.bookTicksLeft > 0) return;
 
     const pLoc = player.location;
     let nearbyActive = false;

@@ -1,14 +1,10 @@
 // scripts_src/stalker.js
-// Full 28-state (0..27) Hollow Stalker behavior & physics engine for Bedrock Script API 1.15.0.
-// Mirrors HollowStalkerEntity.java closely:
-// - Peek / tree peek-wave / tree hide / distant wave / 5s stare -> feral quadruped sprint
-// - Silent dark-smoke corner vanish (no synthetic vanish audio!)
-// - Fast water surface sprint -> water reach -> rapid 3D underwater swim chase
-// - Reliable closed-door breaking in 5x5x2 box synced to Folder 11 door_bang.ogg
-// - House window scan (every 10 ticks), glass smashing & wall-braced vault entry
-// - 1-block crawl + emerge, tight-passage squeeze, ladder climb & spider wall walking
-// - Sleeping-in-bed bedroom door opening & silent vanish on wake
-// - Hazard avoidance (cacti, campfires, magma, fire, lava)
+// Full 36-state (0..35) / 34-animation Crimson Stalker behavior & physics engine for Bedrock Script API 1.15.0.
+// - STRICT audio: NO self-synthesized sounds! Keeps ONLY Folder 11 door_bang.ogg on closed-door breaking
+//   (plus vanilla block sounds: glass shatter, door open, water splash).
+// - Grounded quadruped sprint (zero jumping, zero floor sinking, fast ~9.0 b/s script-driven chase!)
+// - 8 new terrifying animations (states 28..35): head twitch crack, belly drag crawl, spider crouch,
+//   beckoning, broken-neck slump, frenzy lunge, chest-rip scream, jerky stutter walk.
 import { world } from "@minecraft/server";
 import {
   clamp,
@@ -16,6 +12,7 @@ import {
   getDoorLowerPos,
   isDoorBlock,
   isDoorOpen,
+  isFenceGateBlock,
   isHazardAt,
   isHazardBlock,
   isKillablePlayer,
@@ -23,6 +20,7 @@ import {
   isLogBlock,
   isNightTime,
   isSolid,
+  isStairOrSlab,
   isTrapdoorBlock,
   isWaterBlock,
   isWindowBlock,
@@ -39,6 +37,7 @@ import {
   vecNorm,
   vecSub,
 } from "./util.js";
+import { exitBedHide, isPlayerHidden, wasHideSpotted } from "./bedhide.js";
 import { isPlayerBeingKilled, startRandomKill } from "./kills.js";
 
 export const STATE_IDLE = 0;
@@ -69,6 +68,14 @@ export const STATE_SWIM_CHASE = 24;
 export const STATE_BED_DOOR_WATCH = 25;
 export const STATE_WALL_WALK = 26;
 export const STATE_DECAPITATE_KILL = 27;
+export const STATE_HEAD_TWITCH = 28;
+export const STATE_DRAG_CRAWL = 29;
+export const STATE_SPIDER_CROUCH = 30;
+export const STATE_BECKON = 31;
+export const STATE_SLUMP = 32;
+export const STATE_FRENZY_LUNGE = 33;
+export const STATE_CHEST_SCREAM = 34;
+export const STATE_JERKY_WALK = 35;
 
 const stalkerData = new Map();
 
@@ -88,8 +95,8 @@ function aiEventForState(st) {
 }
 
 function dimsEventForState(st) {
-  if (st === STATE_CRAWLING || st === STATE_SWIM_CHASE) return "hollowstalker:set_crawl";
-  if (st === STATE_QUADRUPED_CHASE) return "hollowstalker:set_quad";
+  if (st === STATE_CRAWLING || st === STATE_SWIM_CHASE || st === STATE_DRAG_CRAWL) return "hollowstalker:set_crawl";
+  if (st === STATE_QUADRUPED_CHASE || st === STATE_SPIDER_CROUCH) return "hollowstalker:set_quad";
   if (st === STATE_SQUEEZE || st === STATE_WINDOW_BREAK_ENTER) return "hollowstalker:set_squeeze";
   return "hollowstalker:set_standing";
 }
@@ -162,10 +169,28 @@ export function triggerVanish(entity, data, fromLoc = undefined) {
 
 function aimPointForState(entity, st) {
   const l = entity.location;
-  if (st === STATE_CRAWLING || st === STATE_SWIM_CHASE) return { x: l.x, y: l.y + 0.5, z: l.z };
-  if (st === STATE_QUADRUPED_CHASE) return { x: l.x, y: l.y + 1.1, z: l.z };
+  if (st === STATE_CRAWLING || st === STATE_SWIM_CHASE || st === STATE_DRAG_CRAWL) return { x: l.x, y: l.y + 0.5, z: l.z };
+  if (st === STATE_QUADRUPED_CHASE || st === STATE_SPIDER_CROUCH) return { x: l.x, y: l.y + 1.1, z: l.z };
   if (st === STATE_WINDOW_WATCH || st === STATE_BED_DOOR_WATCH) return { x: l.x, y: l.y + 2.0, z: l.z };
   return { x: l.x, y: l.y + 3.2, z: l.z };
+}
+
+function snapFloorY(dim, x, curY, z) {
+  const bx = Math.floor(x);
+  const bz = Math.floor(z);
+  const startY = Math.floor(curY) + 2;
+  const minY = Math.floor(curY) - 4;
+  for (let y = startY; y >= minY; y--) {
+    const b = safeBlock(dim, { x: bx, y, z: bz });
+    if (isSolid(b)) {
+      const above1 = safeBlock(dim, { x: bx, y: y + 1, z: bz });
+      if (!isSolid(above1)) {
+        // Slabs & stairs top sit halfway cleanly so ascent feels fluid!
+        return isStairOrSlab(b) ? y + 0.55 : y + 1.0;
+      }
+    }
+  }
+  return curY;
 }
 
 function stepToward(entity, targetLoc, speed, dim, allowDirectY = false) {
@@ -175,20 +200,40 @@ function stepToward(entity, targetLoc, speed, dim, allowDirectY = false) {
   const hd = Math.hypot(dx, dz);
   if (hd < 0.05 && !allowDirectY) {
     try {
-      entity.teleport(cur, { facingLocation: { x: targetLoc.x, y: targetLoc.y, z: targetLoc.z } });
+      const sy = snapFloorY(dim, cur.x, cur.y, cur.z);
+      entity.teleport({ x: cur.x, y: sy, z: cur.z }, { facingLocation: { x: targetLoc.x, y: targetLoc.y, z: targetLoc.z }, checkForBlocks: false });
     } catch {}
     return;
   }
 
   let dir = hd > 1e-4 ? { x: dx / hd, z: dz / hd } : { x: 0, z: 0 };
-  const ahead = { x: cur.x + dir.x * 0.9, y: cur.y, z: cur.z + dir.z * 0.9 };
-  const aheadHead = { x: ahead.x, y: cur.y + 1, z: ahead.z };
+  const ahead = { x: cur.x + dir.x * 0.85, y: cur.y, z: cur.z + dir.z * 0.85 };
+  const aheadB = safeBlock(dim, ahead);
+  // Auto-open wooden fence gates right ahead so yards never block the monster!
+  if (aheadB && isFenceGateBlock(aheadB) && !isDoorOpen(aheadB)) {
+    try { aheadB.setPermutation(aheadB.permutation.withState("open_bit", true)); } catch {}
+  }
 
-  if (!allowDirectY && (isHazardAt(dim, ahead) || isSolid(safeBlock(dim, ahead)) || isSolid(safeBlock(dim, aheadHead)))) {
+  // Smoothly align toward doorway center when approaching a 1-wide open door/hallway
+  if (!allowDirectY && aheadB && isDoorBlock(aheadB) && isDoorOpen(aheadB)) {
+    const cx = Math.floor(ahead.x) + 0.5;
+    const cz = Math.floor(ahead.z) + 0.5;
+    const cdir = vecNorm({ x: cx - cur.x, y: 0, z: cz - cur.z });
+    if (Math.hypot(cdir.x, cdir.z) > 0.05) {
+      dir = vecNorm({ x: dir.x * 0.45 + cdir.x * 0.55, y: 0, z: dir.z * 0.45 + cdir.z * 0.55 });
+    }
+  }
+
+  const aheadHead = { x: ahead.x, y: cur.y + 1, z: ahead.z };
+  const stepUpClear = !isSolid(safeBlock(dim, { x: ahead.x, y: cur.y + 1, z: ahead.z })) &&
+                      !isSolid(safeBlock(dim, { x: ahead.x, y: cur.y + 2, z: ahead.z }));
+  const blockedAhead = !allowDirectY && (isHazardAt(dim, ahead) || (isSolid(aheadB) && (!stepUpClear || isSolid(safeBlock(dim, aheadHead)))));
+
+  if (blockedAhead) {
     const left = { x: -dir.z, z: dir.x };
     const right = { x: dir.z, z: -dir.x };
-    const lp = { x: cur.x + left.x * 1.1, y: cur.y, z: cur.z + left.z * 1.1 };
-    const rp = { x: cur.x + right.x * 1.1, y: cur.y, z: cur.z + right.z * 1.1 };
+    const lp = { x: cur.x + left.x * 1.0, y: cur.y, z: cur.z + left.z * 1.0 };
+    const rp = { x: cur.x + right.x * 1.0, y: cur.y, z: cur.z + right.z * 1.0 };
     const leftOk = !isHazardAt(dim, lp) && !isSolid(safeBlock(dim, lp));
     const rightOk = !isHazardAt(dim, rp) && !isSolid(safeBlock(dim, rp));
 
@@ -220,12 +265,22 @@ function stepToward(entity, targetLoc, speed, dim, allowDirectY = false) {
     return;
   }
 
-  // Hop cleanly over 1-block solid step or hazard step
-  const nextFeet = safeBlock(dim, { x: nx, y: cur.y, z: nz });
-  const nextUp = safeBlock(dim, { x: nx, y: cur.y + 1, z: nz });
-  const nextUp2 = safeBlock(dim, { x: nx, y: cur.y + 2, z: nz });
-  if (isSolid(nextFeet) && !isSolid(nextUp) && !isSolid(nextUp2)) {
-    ny = Math.floor(cur.y) + 1.0;
+  // Strictly grounded movement: climb stairs/slabs/1-block ledges smoothly!
+  const snappedY = snapFloorY(dim, nx, cur.y, nz);
+  if (snappedY <= cur.y + 1.25 && snappedY >= cur.y - 4.05) {
+    ny = snappedY;
+  }
+  const destBody = safeBlock(dim, { x: nx, y: ny, z: nz });
+  if (isSolid(destBody) && !isStairOrSlab(destBody)) {
+    const stepUp = safeBlock(dim, { x: nx, y: ny + 1, z: nz });
+    if (!isSolid(stepUp)) {
+      ny += 1.0;
+    } else {
+      try {
+        entity.teleport({ x: cur.x, y: snapFloorY(dim, cur.x, cur.y, cur.z), z: cur.z }, { facingLocation: targetLoc, checkForBlocks: false });
+      } catch {}
+      return;
+    }
   }
 
   try {
@@ -314,7 +369,6 @@ function startHidingBehindTree(entity, data, treePos, player, dim) {
   data.anchorTree = treePos;
   data.hideDuration = 34 + randInt(0, 64);
   applyState(entity, data, STATE_TREE_HIDE);
-  playWorldSound(dim, "hollowstalker.peek_whisper", entity.location, { volume: 0.9, pitch: 0.82 });
   moveBehindTree(entity, data, player, dim);
 }
 
@@ -336,6 +390,11 @@ function moveBehindTree(entity, data, player, dim) {
 
 function beginLethalKill(entity, data, player) {
   if (data.killPending || !isKillablePlayer(player) || isPlayerBeingKilled(player.id)) return;
+  if (isPlayerHidden(player.id)) {
+    // If hidden and NOT spotted, never kill — let him search & vanish!
+    if (!wasHideSpotted(player.id)) return;
+    exitBedHide(player, false);
+  }
   data.killPending = true;
   const res = startRandomKill(player, entity, () => {
     data.killPending = false;
@@ -420,7 +479,7 @@ function tryCheckWindowBreak(entity, data, player, dim) {
 
   for (let dx = -scanR; dx <= scanR; dx++) {
     for (let dz = -scanR; dz <= scanR; dz++) {
-      for (let dy = 0; dy <= 2; dy++) {
+      for (let dy = 0; dy <= 4; dy++) {
         const p = { x: bx + dx, y: by + dy, z: bz + dz };
         const b = safeBlock(dim, p);
         if (!b || !isWindowBlock(b)) continue;
@@ -536,7 +595,7 @@ function tryStartWallClimb(entity, data, player, dim, dy, horizDist) {
   const bz = Math.floor(entity.location.z);
   const dir = nearestCardinal(player.location.x - entity.location.x, player.location.z - entity.location.z);
 
-  if (dy > 1.3 && horizDist < 13.0) {
+  if (dy > 0.9 && horizDist < 18.0) {
     const f0 = { x: bx + dir.x, y: by, z: bz + dir.z };
     const f1 = { x: f0.x, y: by + 1, z: f0.z };
     if (!isHazardAt(dim, f0) && (isSolid(safeBlock(dim, f0)) || isSolid(safeBlock(dim, f1)))) {
@@ -546,8 +605,9 @@ function tryStartWallClimb(entity, data, player, dim, dy, horizDist) {
     }
   }
 
-  if (data.stuckTicks >= 30) {
+  if (data.stuckTicks >= 10 || (dy > 1.8 && data.stuckTicks >= 6)) {
     for (const d of [
+      dir,
       { x: 1, z: 0 },
       { x: -1, z: 0 },
       { x: 0, z: 1 },
@@ -558,7 +618,7 @@ function tryStartWallClimb(entity, data, player, dim, dy, horizDist) {
       if (isSolid(w0) && isSolid(w1) && !isHazardBlock(w0) && !isDoorBlock(w0) && !isWindowBlock(w0)) {
         data.climbDir = d;
         data.stuckTicks = 0;
-        applyState(entity, data, STATE_WALL_WALK);
+        applyState(entity, data, dy > 1.2 ? STATE_CLIMBING_BLOCKS : STATE_WALL_WALK);
         return true;
       }
     }
@@ -620,23 +680,6 @@ function tickSingleStalker(entity) {
     }
   }
 
-  // Periodic subtle ambient sound
-  if (
-    player &&
-    data.ambientTimer <= 0 &&
-    data.state !== STATE_RETREAT_VANISH &&
-    data.state !== STATE_WAVING_FAR &&
-    data.state !== STATE_WINDOW_WATCH &&
-    data.state !== STATE_BED_DOOR_WATCH &&
-    data.state !== STATE_TREE_HIDE &&
-    data.state !== STATE_STARE_TRIGGER
-  ) {
-    if (vecDist(entity.location, player.location) < 22.0) {
-      playWorldSound(dim, "hollowstalker.stalker_ambient", entity.location, { volume: 0.75, pitch: 0.9 });
-    }
-    data.ambientTimer = 140 + randInt(0, 140);
-  }
-
   const st = data.state;
 
   if (st === STATE_RETREAT_VANISH) {
@@ -695,10 +738,9 @@ function tickSingleStalker(entity) {
           if (tree && roll < 0.4) {
             startHidingBehindTree(entity, data, tree, player, dim);
           } else if ((isNight && dist < 30 && roll < 0.78) || (!isNight && dist < 16 && roll < 0.35)) {
-            playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-            applyState(entity, data, STATE_CHASING);
+            applyState(entity, data, roll < 0.32 ? STATE_FRENZY_LUNGE : STATE_CHASING);
           } else if (!isNight && roll < 0.3 && dist > 16) {
-            applyState(entity, data, STATE_WAVING_FAR);
+            applyState(entity, data, Math.random() < 0.5 ? STATE_BECKON : STATE_WAVING_FAR);
           } else {
             triggerVanish(entity, data, player.location);
           }
@@ -713,8 +755,7 @@ function tickSingleStalker(entity) {
           try { entity.triggerEvent("hs:to_stalk"); } catch {}
         }
         if (isNight && dist < 22 && Math.random() < 0.04) {
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-          applyState(entity, data, STATE_CHASING);
+          applyState(entity, data, Math.random() < 0.35 ? STATE_CHEST_SCREAM : STATE_CHASING);
           return;
         }
       }
@@ -729,7 +770,6 @@ function tickSingleStalker(entity) {
     case STATE_PEEK_LEFT:
     case STATE_PEEK_RIGHT: {
       faceTarget(entity, player.location);
-      if (data.ticks === 2) playWorldSound(dim, "hollowstalker.peek_whisper", entity.location, { volume: 1.1, pitch: 0.9 });
       const looked = gazeAt(player, aimPointForState(entity, st), 0.72);
       if (looked) data.watched++;
       if (dist < 10.5 || (looked && data.watched >= data.reactionThreshold) || data.ticks > 250) {
@@ -738,8 +778,7 @@ function tickSingleStalker(entity) {
         if (tree && looked && data.hideRepeek < 2 && roll < 0.55) {
           startHidingBehindTree(entity, data, tree, player, dim);
         } else if ((isNight || roll < 0.22) && dist < 13 && roll < 0.38) {
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-          applyState(entity, data, STATE_CHASING);
+          applyState(entity, data, Math.random() < 0.45 ? STATE_CHEST_SCREAM : STATE_CHASING);
         } else {
           triggerVanish(entity, data, player.location);
         }
@@ -750,15 +789,13 @@ function tickSingleStalker(entity) {
     case STATE_TREE_PEEK_WAVE_LEFT:
     case STATE_TREE_PEEK_WAVE_RIGHT: {
       faceTarget(entity, player.location);
-      if (data.ticks === 4) playWorldSound(dim, "hollowstalker.wave_eerie", entity.location, { volume: 1.2, pitch: 0.95 });
       const looked = gazeAt(player, aimPointForState(entity, st), 0.76);
       if (looked) data.watched++;
       if (dist < 10.5 || data.watched >= data.reactionThreshold || data.ticks > 240) {
         const tree = data.anchorTree || findNearestTreeLog(dim, entity.location, 3);
         const roll = Math.random();
         if (dist < 8.5 && (isNight || roll < 0.25) && roll < 0.48) {
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-          applyState(entity, data, STATE_CHASING);
+          applyState(entity, data, Math.random() < 0.4 ? STATE_FRENZY_LUNGE : STATE_CHASING);
         } else if (tree && data.hideRepeek < 2 && roll < 0.68) {
           startHidingBehindTree(entity, data, tree, player, dim);
         } else {
@@ -776,8 +813,7 @@ function tickSingleStalker(entity) {
       moveBehindTree(entity, data, player, dim);
       if (dist < 6.0) {
         if (isNight && Math.random() < 0.55) {
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-          applyState(entity, data, STATE_CHASING);
+          applyState(entity, data, Math.random() < 0.4 ? STATE_SPIDER_CROUCH : STATE_CHASING);
         } else {
           triggerVanish(entity, data, player.location);
         }
@@ -797,8 +833,7 @@ function tickSingleStalker(entity) {
               : data.peekSide < 0 ? STATE_PEEK_LEFT : STATE_PEEK_RIGHT
           );
         } else if (isNight && dist < 24 && roll < 0.74) {
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.4, pitch: 0.95 });
-          applyState(entity, data, STATE_CHASING);
+          applyState(entity, data, Math.random() < 0.4 ? STATE_FRENZY_LUNGE : STATE_CHASING);
         } else {
           triggerVanish(entity, data, player.location);
         }
@@ -808,7 +843,6 @@ function tickSingleStalker(entity) {
 
     case STATE_WAVING_FAR: {
       faceTarget(entity, player.location);
-      if (data.ticks === 5) playWorldSound(dim, "hollowstalker.wave_eerie", entity.location, { volume: 1.5, pitch: 0.95 });
       if (gazeAt(player, aimPointForState(entity, st), 0.78)) data.watched++;
       if (dist < 20.0 || data.watched > 38 + randInt(0, 40) || data.ticks > 260) {
         const tree = findNearestTreeLog(dim, entity.location, 3);
@@ -825,7 +859,6 @@ function tickSingleStalker(entity) {
 
     case STATE_WINDOW_WATCH: {
       faceTarget(entity, player.location);
-      if (data.ticks === 3) playWorldSound(dim, "hollowstalker.peek_whisper", entity.location, { volume: 1.2, pitch: 0.82 });
       if (player.isSleeping) {
         data.awakeTicks = 0;
         return;
@@ -854,7 +887,6 @@ function tickSingleStalker(entity) {
           }
           playWorldSound(dim, "random.door_open", data.activeDoor, { volume: 1.3, pitch: 0.72 });
         }
-        playWorldSound(dim, "hollowstalker.peek_whisper", entity.location, { volume: 1.2, pitch: 0.8 });
       }
       if (player.isSleeping) {
         data.awakeTicks = 0;
@@ -871,19 +903,14 @@ function tickSingleStalker(entity) {
       faceTarget(entity, player.location);
       if (dist < 4.8 && isKillablePlayer(player)) {
         data.returnToQuad = true;
-        playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.6, pitch: 0.72 });
         applyState(entity, data, STATE_QUADRUPED_CHASE);
         return;
       }
       if (gazeAt(player, aimPointForState(entity, st), 0.72)) {
         data.watched++;
-        if (data.watched === 40 || data.watched === 75) {
-          playWorldSound(dim, "hollowstalker.peek_whisper", entity.location, { volume: 1.1, pitch: 0.68 });
-        }
         // EXACTLY 5 seconds (100 ticks) continuous staring -> FERAL ALL-FOURS QUADRUPED SPRINT!
         if (data.watched >= 100) {
           data.returnToQuad = true;
-          playWorldSound(dim, "hollowstalker.stalker_chase", entity.location, { volume: 1.6, pitch: 0.72 });
           applyState(entity, data, STATE_QUADRUPED_CHASE);
           return;
         }
@@ -895,8 +922,19 @@ function tickSingleStalker(entity) {
     }
 
     case STATE_CHASING:
-    case STATE_QUADRUPED_CHASE: {
+    case STATE_QUADRUPED_CHASE:
+    case STATE_FRENZY_LUNGE: {
       const isQuad = st === STATE_QUADRUPED_CHASE;
+      const isFrenzy = st === STATE_FRENZY_LUNGE;
+      // Respect player hiding in/under a bed (unless stalker saw them climb in!)
+      if (isPlayerHidden(player.id) && !wasHideSpotted(player.id)) {
+        if (dist > 4.2) {
+          stepToward(entity, player.location, 0.22, dim, false);
+        } else {
+          applyState(entity, data, STATE_HEAD_TWITCH);
+        }
+        return;
+      }
       if (dist <= 2.85 && Math.abs(dy) <= 3.5 && isKillablePlayer(player)) {
         beginLethalKill(entity, data, player);
         return;
@@ -906,22 +944,30 @@ function tickSingleStalker(entity) {
         return;
       }
       if (tryFindDoorOrTrapdoor(entity, data, player, dim, true)) return;
-      if (data.windowCooldown <= 0 && data.windowScanTick % 10 === 0) {
+      if (data.windowCooldown <= 0 && data.windowScanTick % 8 === 0) {
         if (tryCheckWindowBreak(entity, data, player, dim)) return;
       }
       if (tryStartCrawl(entity, data, player, dim)) return;
       if (!isQuad && tryStartSqueeze(entity, data, player, dim)) return;
-      if (Math.abs(dy) > 1.2 && tryStartLadderClimb(entity, data, dim)) return;
+      if (Math.abs(dy) > 0.9 && tryStartLadderClimb(entity, data, dim)) return;
       if (tryStartWallClimb(entity, data, player, dim, dy, horizDist)) return;
 
-      // Boost quadruped sprint slightly faster than native AI if needed
-      if (isQuad && dist > 2.85) {
-        if (data.stuckTicks > 6) stepToward(entity, player.location, 0.45, dim);
-      } else if (data.stuckTicks > 18 && horizDist > 2.0) {
-        stepToward(entity, player.location, isNight ? 0.34 : 0.30, dim);
+      // Grounded script-driven sprint for ALL chases so doorways/stairs/2nd floor never trap him!
+      if (isQuad) {
+        stepToward(entity, player.location, 0.45, dim, false);
+      } else if (isFrenzy) {
+        stepToward(entity, player.location, 0.41, dim, false);
+      } else {
+        stepToward(entity, player.location, isNight ? 0.34 : 0.30, dim, false);
       }
 
-      if (dist > 82 || (!isNight && !isQuad && data.ticks > 480 && dist > 28)) {
+      // 2nd-floor safety breaker: if stuck vertically beneath player (>2.0 blocks below), climb straight up into room!
+      if (data.stuckTicks >= 22 && dy > 1.8 && horizDist < 10.0) {
+        data.stuckTicks = 0;
+        stepToward(entity, { x: player.location.x, y: player.location.y, z: player.location.z }, 0.9, dim, true);
+      }
+
+      if (dist > 82 || (!isNight && !isQuad && !isFrenzy && data.ticks > 480 && dist > 28)) {
         triggerVanish(entity, data, player.location);
       }
       break;
@@ -957,7 +1003,6 @@ function tickSingleStalker(entity) {
           return;
         }
         runCmd(dim, `setblock ${data.activeDoor.x} ${data.activeDoor.y} ${data.activeDoor.z} air destroy`);
-        playWorldSound(dim, "hollowstalker.door_break", data.activeDoor, { volume: 2.0, pitch: 0.9 });
         data.activeDoor = undefined;
         resumeChase(entity, data);
       }
@@ -978,7 +1023,6 @@ function tickSingleStalker(entity) {
       faceTarget(entity, data.activeTrapdoor);
       if (data.ticks === 12) {
         try { tb.setPermutation(tb.permutation.withState("open_bit", true)); } catch {}
-        playWorldSound(dim, "hollowstalker.trapdoor_creak", data.activeTrapdoor, { volume: 1.4, pitch: 0.85 });
       }
       if (data.ticks >= 24) {
         data.activeTrapdoor = undefined;
@@ -1014,9 +1058,6 @@ function tickSingleStalker(entity) {
             ? { x: data.activeWindow.x + 0.5, y: sillY, z: data.activeWindow.z + 0.5 }
             : data.windowDest;
         stepToward(entity, midTarget, 0.28, dim, true);
-        if (data.ticks === 14) {
-          playWorldSound(dim, "hollowstalker.climb_scrape", data.activeWindow, { volume: 1.2, pitch: 0.85 });
-        }
       }
       if (data.ticks >= 28) {
         data.activeWindow = undefined;
@@ -1045,14 +1086,10 @@ function tickSingleStalker(entity) {
       }
       if (!underCeil && !frontCeil && (data.crawlInside >= 4 || data.crawlOpen >= 10 || dist < 2.3)) {
         applyState(entity, data, STATE_CRAWL_EMERGE);
-        playWorldSound(dim, "hollowstalker.climb_scrape", entity.location, { volume: 1.3, pitch: 0.85 });
         return;
       }
       const nextTile = { x: bx + data.crawlDir.x + 0.5, y: entity.location.y, z: bz + data.crawlDir.z + 0.5 };
       stepToward(entity, nextTile, 0.24, dim);
-      if (data.ticks % 12 === 0) {
-        playWorldSound(dim, "hollowstalker.climb_scrape", entity.location, { volume: 1.0, pitch: 0.9 });
-      }
       if (data.ticks > 240) applyState(entity, data, STATE_CRAWL_EMERGE);
       break;
     }
@@ -1066,9 +1103,6 @@ function tickSingleStalker(entity) {
           0.08,
           dim
         );
-      }
-      if (data.ticks === 6 || data.ticks === 14 || data.ticks === 22) {
-        playWorldSound(dim, "hollowstalker.climb_scrape", entity.location, { volume: 1.25, pitch: 0.85 });
       }
       if (data.ticks >= 28) resumeChase(entity, data);
       break;
@@ -1096,9 +1130,6 @@ function tickSingleStalker(entity) {
       if (!(lw && rw) && !lowCeil && data.ticks >= 12) {
         resumeChase(entity, data);
         return;
-      }
-      if (data.ticks % 10 === 0) {
-        playWorldSound(dim, "hollowstalker.climb_scrape", entity.location, { volume: 0.9, pitch: 0.92 });
       }
       if (data.ticks > 180) resumeChase(entity, data);
       break;
@@ -1174,9 +1205,6 @@ function tickSingleStalker(entity) {
           { facingLocation: { x: w0.x + 0.5, y: by + 1, z: w0.z + 0.5 }, checkForBlocks: false }
         );
       } catch {}
-      if (data.ticks % 8 === 0) {
-        playWorldSound(dim, "hollowstalker.climb_scrape", entity.location, { volume: 1.2, pitch: 0.85 });
-      }
       break;
     }
 
@@ -1255,6 +1283,120 @@ function tickSingleStalker(entity) {
     case STATE_DECAPITATE_KILL: {
       faceTarget(entity, player.location);
       if (data.ticks >= 48) resumeChase(entity, data);
+      break;
+    }
+
+    // ---- 8 NEW SCARY STATES (28..35) ----
+
+    case STATE_HEAD_TWITCH: {
+      faceTarget(entity, player.location);
+      if (isPlayerHidden(player.id) && !wasHideSpotted(player.id)) {
+        if (data.ticks >= 95) triggerVanish(entity, data, player.location);
+        return;
+      }
+      if (gazeAt(player, aimPointForState(entity, st), 0.72)) data.watched++;
+      if (dist < 4.2 && isKillablePlayer(player)) {
+        applyState(entity, data, STATE_CHEST_SCREAM);
+        return;
+      }
+      if (data.watched >= 60 || data.ticks >= 190) {
+        const r = Math.random();
+        if (isNight && r < 0.55) applyState(entity, data, STATE_FRENZY_LUNGE);
+        else if (r < 0.35) applyState(entity, data, STATE_QUADRUPED_CHASE);
+        else triggerVanish(entity, data, player.location);
+      }
+      break;
+    }
+
+    case STATE_DRAG_CRAWL: {
+      if (dist <= 2.7 && Math.abs(dy) <= 3.0 && isKillablePlayer(player)) {
+        beginLethalKill(entity, data, player);
+        return;
+      }
+      stepToward(entity, player.location, 0.16, dim, false);
+      if (data.ticks >= 220 && dist > 10) {
+        applyState(entity, data, STATE_QUADRUPED_CHASE);
+      } else if (dist > 60) {
+        triggerVanish(entity, data, player.location);
+      }
+      break;
+    }
+
+    case STATE_SPIDER_CROUCH: {
+      if (dist <= 2.85 && Math.abs(dy) <= 3.0 && isKillablePlayer(player)) {
+        beginLethalKill(entity, data, player);
+        return;
+      }
+      if (gazeAt(player, aimPointForState(entity, st), 0.72)) data.watched++;
+      stepToward(entity, player.location, 0.22, dim, false);
+      if (dist < 8.5 || data.watched >= 40) {
+        data.returnToQuad = true;
+        applyState(entity, data, STATE_QUADRUPED_CHASE);
+        return;
+      }
+      if (data.ticks > 280) triggerVanish(entity, data, player.location);
+      break;
+    }
+
+    case STATE_BECKON: {
+      faceTarget(entity, player.location);
+      if (gazeAt(player, aimPointForState(entity, st), 0.74)) data.watched++;
+      if (dist < 10.5) {
+        applyState(entity, data, Math.random() < 0.5 ? STATE_CHEST_SCREAM : STATE_FRENZY_LUNGE);
+        return;
+      }
+      if (data.watched >= 75 || data.ticks >= 240) {
+        if (isNight && Math.random() < 0.5) applyState(entity, data, STATE_JERKY_WALK);
+        else triggerVanish(entity, data, player.location);
+      }
+      break;
+    }
+
+    case STATE_SLUMP: {
+      faceTarget(entity, player.location);
+      if (gazeAt(player, aimPointForState(entity, st), 0.74)) data.watched++;
+      if (dist < 8.0) {
+        applyState(entity, data, isNight ? STATE_QUADRUPED_CHASE : STATE_HEAD_TWITCH);
+        return;
+      }
+      if (data.watched >= 52 || data.ticks >= 220) {
+        triggerVanish(entity, data, player.location);
+      }
+      break;
+    }
+
+    case STATE_CHEST_SCREAM: {
+      faceTarget(entity, player.location);
+      if (data.ticks >= 38) {
+        if (Math.random() < 0.5) {
+          data.returnToQuad = true;
+          applyState(entity, data, STATE_QUADRUPED_CHASE);
+        } else {
+          applyState(entity, data, STATE_FRENZY_LUNGE);
+        }
+      }
+      break;
+    }
+
+    case STATE_JERKY_WALK: {
+      if (dist <= 2.85 && Math.abs(dy) <= 3.5 && isKillablePlayer(player)) {
+        beginLethalKill(entity, data, player);
+        return;
+      }
+      if (touchingOrOverWater(entity, dim)) {
+        applyState(entity, data, STATE_WATER_SPRINT);
+        return;
+      }
+      if (tryFindDoorOrTrapdoor(entity, data, player, dim, true)) return;
+      // Stop-motion stutter movement synced to animation burst!
+      if ((data.ticks % 8) < 5) {
+        stepToward(entity, player.location, 0.25, dim, false);
+      } else {
+        faceTarget(entity, player.location);
+      }
+      if (dist < 7.5 || data.ticks > 180) {
+        applyState(entity, data, Math.random() < 0.5 ? STATE_FRENZY_LUNGE : STATE_HEAD_TWITCH);
+      }
       break;
     }
   }

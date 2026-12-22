@@ -4,11 +4,19 @@ import { world } from "@minecraft/server";
 import { createISeeYouBookStack, getHouseOrigin, startHouseBuildNear } from "./house.js";
 import { startDecapitationKill, startScreamerKill } from "./kills.js";
 import {
+  STATE_BECKON,
   STATE_BED_DOOR_WATCH,
   STATE_CHASING,
+  STATE_CHEST_SCREAM,
   STATE_CRAWLING,
+  STATE_DRAG_CRAWL,
+  STATE_FRENZY_LUNGE,
+  STATE_HEAD_TWITCH,
+  STATE_JERKY_WALK,
   STATE_PEEK_LEFT,
   STATE_QUADRUPED_CHASE,
+  STATE_SLUMP,
+  STATE_SPIDER_CROUCH,
   STATE_STALKING,
   STATE_STARE_TRIGGER,
   STATE_TREE_PEEK_WAVE_RIGHT,
@@ -73,10 +81,34 @@ export function handleScriptEvent(ev, spawnChestHandFn) {
         player.sendMessage("§4[Hollow Stalker] §7Spawned feral quadruped runner.");
       } else if (msg === "tree") {
         if (!trySpawnTreeEncounter(dim, player)) spawnStalkerAt(dim, frontPos(player, 14), player, STATE_TREE_PEEK_WAVE_RIGHT);
-        player.sendMessage("§4[Hollow Stalker] §7Spawned tree-peeking monster.");
+        player.sendMessage("§4[Crimson Stalker] §7Spawned tree-peeking monster.");
+      } else if (msg === "twitch") {
+        spawnStalkerAt(dim, frontPos(player, 12), player, STATE_HEAD_TWITCH);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned head-twitching monster.");
+      } else if (msg === "drag") {
+        spawnStalkerAt(dim, frontPos(player, 12), player, STATE_DRAG_CRAWL);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned belly-drag crawler.");
+      } else if (msg === "spider") {
+        spawnStalkerAt(dim, frontPos(player, 12), player, STATE_SPIDER_CROUCH);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned spider-crouch stalker.");
+      } else if (msg === "beckon") {
+        spawnStalkerAt(dim, frontPos(player, 16), player, STATE_BECKON);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned beckoning monster.");
+      } else if (msg === "slump") {
+        spawnStalkerAt(dim, frontPos(player, 12), player, STATE_SLUMP);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned slumped monster.");
+      } else if (msg === "frenzy") {
+        spawnStalkerAt(dim, frontPos(player, 14), player, STATE_FRENZY_LUNGE);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned frenzy lunge.");
+      } else if (msg === "scream") {
+        spawnStalkerAt(dim, frontPos(player, 12), player, STATE_CHEST_SCREAM);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned chest-rip screamer.");
+      } else if (msg === "jerky") {
+        spawnStalkerAt(dim, frontPos(player, 14), player, STATE_JERKY_WALK);
+        player.sendMessage("§4[Crimson Stalker] §7Spawned jerky stutter walker.");
       } else {
         spawnStalkerAt(dim, frontPos(player, 14), player, STATE_STALKING);
-        player.sendMessage("§4[Hollow Stalker] §7Spawned stalking monster.");
+        player.sendMessage("§4[Crimson Stalker] §7Spawned stalking monster.");
       }
       break;
     }

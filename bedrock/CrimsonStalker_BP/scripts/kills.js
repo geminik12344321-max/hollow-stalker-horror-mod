@@ -1,11 +1,11 @@
 // scripts_src/kills.js
 // 50/50 random lethal kills:
-// - Screamer: fullscreen face UI via title trigger '§h§s§c§r' + screamer sound + kill at tick 12
+// - Screamer: fullscreen face UI via title trigger '§h§s§c§r' (no added animation sound) + kill at tick 12
 // - Decapitation (48 ticks): free camera slash shock (ticks 0..7) -> severed head drops,
 //   bounces, slides ~2.2 blocks & tumbles on floor for 2s (ticks 8..48) -> black fade -> kill.
 // Always clears camera on kill, spawn, leave, error, and script startup!
 import { EasingType, EntityDamageCause, world } from "@minecraft/server";
-import { faceYaw, isKillablePlayer, playSoundSafe, vecHorizDist, vecNorm, vecSub } from "./util.js";
+import { faceYaw, isKillablePlayer, vecHorizDist, vecNorm } from "./util.js";
 
 const activeKills = new Map();
 
@@ -63,6 +63,7 @@ function executeLethalDamage(player, stalker) {
 export function startScreamerKill(player, stalker, onComplete) {
   if (!isKillablePlayer(player) || activeKills.has(player.id)) return false;
 
+  // 1) Fire fullscreen 2D screamer overlay via HUD title trigger (works where custom UI bindings run)
   try {
     player.onScreenDisplay.setTitle("§h§s§c§r", {
       fadeInDuration: 0,
@@ -72,10 +73,37 @@ export function startScreamerKill(player, stalker, onComplete) {
   } catch {
     // ignore
   }
-  playSoundSafe(player, "hollowstalker.screamer", { volume: 1.4, pitch: 1.05 });
+  // 2) Guaranteed 3D in-your-face Screamer camera locking right onto monster's eyes & fanged jaw!
+  let camLoc;
+  let camYaw = 0;
+  let camPitch = -4;
+  try {
+    const pLoc = player.getHeadLocation();
+    if (stalker && stalker.isValid()) {
+      const sl = stalker.location;
+      const toP = vecNorm({ x: pLoc.x - sl.x, y: 0, z: pLoc.z - sl.z });
+      const dir = Math.hypot(toP.x, toP.z) > 0.01 ? toP : { x: 0, z: 1 };
+      const eyeY = sl.y + 4.95; // Exact eye level of the ~5.4m Crimson Stalker!
+      camLoc = { x: sl.x + dir.x * 1.12, y: eyeY - 0.12, z: sl.z + dir.z * 1.12 };
+      camYaw = faceYaw(camLoc, { x: sl.x, y: eyeY, z: sl.z });
+      camPitch = -4;
+      player.camera.setCamera("minecraft:free", {
+        location: camLoc,
+        rotation: { x: camPitch, y: camYaw },
+        easeOptions: { easeTime: 0.05, easeType: EasingType.Linear },
+      });
+    }
+    player.camera.fade({
+      fadeColor: { red: 0.45, green: 0.0, blue: 0.0 },
+      fadeTime: { fadeInTime: 0.04, holdTime: 0.08, fadeOutTime: 0.25 },
+    });
+  } catch {
+    // ignore
+  }
+
   try {
     player.addEffect("darkness", 45, { amplifier: 0, showParticles: false });
-    player.addEffect("slowness", 24, { amplifier: 255, showParticles: false });
+    player.addEffect("slowness", 28, { amplifier: 255, showParticles: false });
   } catch {
     // ignore
   }
@@ -86,7 +114,10 @@ export function startScreamerKill(player, stalker, onComplete) {
     stalker,
     onComplete,
     ticks: 0,
-    totalTicks: 12,
+    totalTicks: 18,
+    camLoc,
+    camYaw,
+    camPitch,
   });
   return true;
 }
@@ -118,9 +149,6 @@ export function startDecapitationKill(player, stalker, onComplete) {
   } catch {
     // ignore
   }
-
-  playSoundSafe(player, "hollowstalker.screamer", { volume: 0.9, pitch: 0.78 });
-  playSoundSafe(player, "random.hurt", { volume: 1.0, pitch: 0.65 });
 
   // Launch direction: flung backward & slightly sideways away from stalker (~2.2 blocks slide)
   const awayRaw = { x: eye.x - stalkerLoc.x, y: 0, z: eye.z - stalkerLoc.z };
@@ -154,7 +182,8 @@ export function startDecapitationKill(player, stalker, onComplete) {
 }
 
 export function startRandomKill(player, stalker, onComplete) {
-  if (Math.random() < 0.5) {
+  // 70% Screamer Jumpscare, 30% Decapitation Head-Roll!
+  if (Math.random() < 0.30) {
     return { mode: "decapitate", ok: startDecapitationKill(player, stalker, onComplete) };
   }
   return { mode: "screamer", ok: startScreamerKill(player, stalker, onComplete) };
@@ -197,10 +226,22 @@ export function tickKills() {
       k.ticks++;
 
       if (k.mode === "screamer") {
+        // Violent horror shake staring right into the Crimson Stalker's glowing eyes & gaping jaw!
+        if (k.camLoc && k.ticks < k.totalTicks) {
+          const sx = (Math.random() - 0.5) * 0.08;
+          const sy = (Math.random() - 0.5) * 0.08;
+          try {
+            p.camera.setCamera("minecraft:free", {
+              location: { x: k.camLoc.x + sx, y: k.camLoc.y + sy, z: k.camLoc.z + sx * 0.5 },
+              rotation: { x: k.camPitch + (Math.random() - 0.5) * 4.0, y: k.camYaw + (Math.random() - 0.5) * 4.5 },
+              easeOptions: { easeTime: 0.04, easeType: EasingType.Linear },
+            });
+          } catch {}
+        }
         if (k.ticks >= k.totalTicks) {
           activeKills.delete(playerId);
-          executeLethalDamage(p, k.stalker);
           clearCameraSafe(p);
+          executeLethalDamage(p, k.stalker);
           if (k.onComplete) k.onComplete();
         }
         continue;
@@ -220,7 +261,7 @@ export function tickKills() {
           // ignore
         }
         if (k.ticks === 7) {
-          playSoundSafe(p, "random.hurt", { volume: 0.9, pitch: 0.55 });
+          // silent slash shock (no added animation sound)
         }
       } else {
         // Physics tumble on the ground for 2 full seconds (40 ticks)
@@ -237,7 +278,6 @@ export function tickKills() {
           if (!k.bounced && k.vel.y < -0.14) {
             k.bounced = true;
             k.vel.y = -k.vel.y * 0.30;
-            playSoundSafe(p, "step.gravel", { volume: 0.8, pitch: 0.65 });
           } else {
             k.vel.y = 0;
             onFloor = true;

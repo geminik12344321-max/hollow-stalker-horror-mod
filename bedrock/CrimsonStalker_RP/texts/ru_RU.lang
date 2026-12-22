@@ -1,5 +1,5 @@
-entity.hollowstalker:hollow_stalker.name=Полый Преследователь
-item.spawn_egg.entity.hollowstalker:hollow_stalker.name=Яйцо призыва Полого Преследователя
+entity.hollowstalker:hollow_stalker.name=Багровый Преследователь
+item.spawn_egg.entity.hollowstalker:hollow_stalker.name=Яйцо призыва Багрового Преследователя
 entity.hollowstalker:chest_hand.name=Рука из сундука
 tile.hollowstalker:blood_splatter.name=Брызги крови
 tile.hollowstalker:blood_trail.name=Кровавый след

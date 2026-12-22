@@ -27,10 +27,18 @@ import {
 } from "./util.js";
 import { getHouseOrigin } from "./house.js";
 import {
+  STATE_BECKON,
   STATE_BED_DOOR_WATCH,
   STATE_CHASING,
+  STATE_CHEST_SCREAM,
+  STATE_DRAG_CRAWL,
+  STATE_FRENZY_LUNGE,
+  STATE_HEAD_TWITCH,
+  STATE_JERKY_WALK,
   STATE_PEEK_LEFT,
   STATE_PEEK_RIGHT,
+  STATE_SLUMP,
+  STATE_SPIDER_CROUCH,
   STATE_STALKING,
   STATE_STARE_TRIGGER,
   STATE_TREE_PEEK_WAVE_LEFT,
@@ -289,7 +297,31 @@ export function trySpawnAggressiveHunt(dim, player) {
     const bx = Math.floor(player.location.x + Math.cos(ang) * dist);
     const bz = Math.floor(player.location.z + Math.sin(ang) * dist);
     const stand = findSafeStand(dim, bx, player.location.y, bz);
-    if (stand) return spawnStalkerAt(dim, stand, player, STATE_CHASING) !== undefined;
+    if (stand) {
+      const r = Math.random();
+      const st = r < 0.30 ? STATE_CHASING : r < 0.52 ? STATE_FRENZY_LUNGE : r < 0.70 ? STATE_SPIDER_CROUCH : r < 0.85 ? STATE_JERKY_WALK : STATE_DRAG_CRAWL;
+      return spawnStalkerAt(dim, stand, player, st) !== undefined;
+    }
+  }
+  return false;
+}
+
+export function trySpawnHorrorVariant(dim, player, isNight) {
+  const look = player.getViewDirection();
+  const baseAng = Math.atan2(look.z, look.x);
+  for (let i = 0; i < 16; i++) {
+    const ang = baseAng + (Math.random() - 0.5) * 1.9;
+    const dist = randFloat(13, 28);
+    const bx = Math.floor(player.location.x + Math.cos(ang) * dist);
+    const bz = Math.floor(player.location.z + Math.sin(ang) * dist);
+    const stand = findSafeStand(dim, bx, player.location.y, bz);
+    if (stand) {
+      const pool = isNight
+        ? [STATE_HEAD_TWITCH, STATE_DRAG_CRAWL, STATE_SPIDER_CROUCH, STATE_BECKON, STATE_SLUMP, STATE_CHEST_SCREAM, STATE_JERKY_WALK]
+        : [STATE_HEAD_TWITCH, STATE_BECKON, STATE_SLUMP, STATE_JERKY_WALK, STATE_SPIDER_CROUCH];
+      const st = pool[randInt(0, pool.length - 1)];
+      return spawnStalkerAt(dim, stand, player, st) !== undefined;
+    }
   }
   return false;
 }
@@ -384,20 +416,22 @@ export function tickDirector(stalkerList) {
         let spawned = false;
         if (isNight || nearHouse) {
           const roll = Math.random();
-          if (roll < 0.18) spawned = trySpawnStareTrigger(dim, player);
-          else if (roll < 0.40) spawned = trySpawnUnexpectedSpot(dim, player, true);
-          else if (roll < 0.56) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.66) spawned = trySpawnCornerPeek(dim, player);
-          else if (roll < 0.90) spawned = trySpawnAggressiveHunt(dim, player);
+          if (roll < 0.14) spawned = trySpawnStareTrigger(dim, player);
+          else if (roll < 0.34) spawned = trySpawnHorrorVariant(dim, player, true);
+          else if (roll < 0.50) spawned = trySpawnUnexpectedSpot(dim, player, true);
+          else if (roll < 0.62) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.70) spawned = trySpawnCornerPeek(dim, player);
+          else if (roll < 0.92) spawned = trySpawnAggressiveHunt(dim, player);
           else spawned = trySpawnDistantWave(dim, player);
           if (spawned) seenCounts.set(pid, seen + 1);
           cooldowns.set(pid, spawned ? (Math.random() < 0.42 ? randInt(8, 15) : randInt(16, 30)) : 5);
         } else {
           const roll = Math.random();
-          if (roll < 0.20) spawned = trySpawnStareTrigger(dim, player);
-          else if (roll < 0.46) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 2);
-          else if (roll < 0.70) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.82) spawned = trySpawnCornerPeek(dim, player);
+          if (roll < 0.16) spawned = trySpawnStareTrigger(dim, player);
+          else if (roll < 0.40) spawned = trySpawnHorrorVariant(dim, player, false);
+          else if (roll < 0.58) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 2);
+          else if (roll < 0.74) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.84) spawned = trySpawnCornerPeek(dim, player);
           else if (roll < 0.92) spawned = trySpawnDistantWave(dim, player);
           else if (seen >= 1) spawned = trySpawnAggressiveHunt(dim, player);
           else spawned = trySpawnStalkBehind(dim, player);

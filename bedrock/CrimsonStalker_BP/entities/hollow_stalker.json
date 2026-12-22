@@ -11,7 +11,7 @@
           "type": "int",
           "range": [
             0,
-            27
+            35
           ],
           "default": 1,
           "client_sync": true
@@ -30,26 +30,26 @@
     "component_groups": {
       "hollowstalker:dims_standing": {
         "minecraft:collision_box": {
-          "width": 0.72,
-          "height": 1.9
+          "width": 0.5,
+          "height": 1.72
         }
       },
       "hollowstalker:dims_squeeze": {
         "minecraft:collision_box": {
-          "width": 0.54,
-          "height": 1.8
+          "width": 0.38,
+          "height": 1.6
         }
       },
       "hollowstalker:dims_quad": {
         "minecraft:collision_box": {
-          "width": 0.72,
-          "height": 1.15
+          "width": 0.5,
+          "height": 1.05
         }
       },
       "hollowstalker:dims_crawl": {
         "minecraft:collision_box": {
-          "width": 0.65,
-          "height": 0.85
+          "width": 0.48,
+          "height": 0.72
         }
       },
       "hs:ai_frozen": {
@@ -61,6 +61,7 @@
         "minecraft:movement": {
           "value": 0.22
         },
+        "minecraft:jump.static": {},
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
           "must_see": false,
@@ -84,8 +85,9 @@
       },
       "hs:ai_chase": {
         "minecraft:movement": {
-          "value": 0.4
+          "value": 0.42
         },
+        "minecraft:jump.static": {},
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
           "must_see": false,
@@ -109,27 +111,7 @@
       },
       "hs:ai_quad": {
         "minecraft:movement": {
-          "value": 0.55
-        },
-        "minecraft:behavior.nearest_attackable_target": {
-          "priority": 1,
-          "must_see": false,
-          "within_radius": 96.0,
-          "entity_types": [
-            {
-              "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "player"
-              },
-              "max_dist": 96.0
-            }
-          ]
-        },
-        "minecraft:behavior.melee_attack": {
-          "priority": 2,
-          "speed_multiplier": 1.0,
-          "track_target": true
+          "value": 0.0
         }
       }
     },
@@ -141,8 +123,8 @@
         ]
       },
       "minecraft:collision_box": {
-        "width": 0.72,
-        "height": 1.9
+        "width": 0.5,
+        "height": 1.72
       },
       "minecraft:health": {
         "value": 9999,
@@ -171,7 +153,6 @@
         "max": 96
       },
       "minecraft:movement.basic": {},
-      "minecraft:jump.static": {},
       "minecraft:can_climb": {},
       "minecraft:navigation.walk": {
         "can_path_over_water": true,

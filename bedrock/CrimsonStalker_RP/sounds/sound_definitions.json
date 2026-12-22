@@ -61,16 +61,6 @@
         }
       ]
     },
-    "hollowstalker.strange_book_music": {
-      "category": "music",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/strange_book_music",
-          "volume": 0.88,
-          "stream": true
-        }
-      ]
-    },
     "hollowstalker.door_bang": {
       "category": "hostile",
       "sounds": [
@@ -80,84 +70,13 @@
         }
       ]
     },
-    "hollowstalker.door_break": {
-      "category": "hostile",
+    "hollowstalker.book_i_see_you": {
+      "category": "music",
       "sounds": [
         {
-          "name": "sounds/hollowstalker/door_break",
-          "volume": 1.2
-        }
-      ]
-    },
-    "hollowstalker.screamer": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/screamer",
-          "volume": 1.4
-        }
-      ]
-    },
-    "hollowstalker.stalker_chase": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/stalker_chase",
-          "volume": 1.2
-        }
-      ]
-    },
-    "hollowstalker.stalker_ambient": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/stalker_ambient",
-          "volume": 0.85
-        }
-      ]
-    },
-    "hollowstalker.peek_whisper": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/peek_whisper",
-          "volume": 1.0
-        }
-      ]
-    },
-    "hollowstalker.wave_eerie": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/wave_eerie",
-          "volume": 1.1
-        }
-      ]
-    },
-    "hollowstalker.trapdoor_creak": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/trapdoor_creak",
-          "volume": 1.0
-        }
-      ]
-    },
-    "hollowstalker.climb_scrape": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/climb_scrape",
-          "volume": 1.0
-        }
-      ]
-    },
-    "hollowstalker.chest_hand": {
-      "category": "hostile",
-      "sounds": [
-        {
-          "name": "sounds/hollowstalker/chest_hand",
-          "volume": 1.15
+          "name": "sounds/hollowstalker/book_i_see_you",
+          "volume": 1.0,
+          "stream": true
         }
       ]
     }

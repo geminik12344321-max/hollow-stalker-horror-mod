@@ -1,5 +1,5 @@
-entity.hollowstalker:hollow_stalker.name=Hollow Stalker
-item.spawn_egg.entity.hollowstalker:hollow_stalker.name=Spawn Hollow Stalker
+entity.hollowstalker:hollow_stalker.name=Crimson Stalker
+item.spawn_egg.entity.hollowstalker:hollow_stalker.name=Spawn Crimson Stalker
 entity.hollowstalker:chest_hand.name=Chest Hand
 tile.hollowstalker:blood_splatter.name=Blood Splatter
 tile.hollowstalker:blood_trail.name=Blood Trail

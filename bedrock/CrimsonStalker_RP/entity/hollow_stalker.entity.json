@@ -39,6 +39,14 @@
         "swim_chase": "animation.hollow_stalker.swim_chase",
         "bed_door_open": "animation.hollow_stalker.bed_door_open",
         "decapitate_kill": "animation.hollow_stalker.decapitate_kill",
+        "head_twitch_crack": "animation.hollow_stalker.head_twitch_crack",
+        "ground_drag_crawl": "animation.hollow_stalker.ground_drag_crawl",
+        "spider_crouch_stalk": "animation.hollow_stalker.spider_crouch_stalk",
+        "sky_reach_beckon": "animation.hollow_stalker.sky_reach_beckon",
+        "door_frame_slump": "animation.hollow_stalker.door_frame_slump",
+        "frenzy_lunge": "animation.hollow_stalker.frenzy_lunge",
+        "chest_rip_scream": "animation.hollow_stalker.chest_rip_scream",
+        "jerky_stutter_walk": "animation.hollow_stalker.jerky_stutter_walk",
         "ctrl": "controller.animation.hollow_stalker.main"
       },
       "scripts": {
@@ -50,8 +58,8 @@
         "controller.render.hollow_stalker"
       ],
       "spawn_egg": {
-        "base_color": "#1A1817",
-        "overlay_color": "#7A0A0A"
+        "base_color": "#1A0505",
+        "overlay_color": "#8A0A0A"
       }
     }
   }

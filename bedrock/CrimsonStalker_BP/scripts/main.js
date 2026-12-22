@@ -1,13 +1,14 @@
 // scripts_src/main.js
 // Entry point for Hollow Stalker Bedrock Edition (@minecraft/server 1.15.0)
 import { system, world } from "@minecraft/server";
-import { removeAudio, resetAudio, startStrangeMusic, tickAudio } from "./audio.js";
+import { removeAudio, resetAudio, startBookSound, tickAudio, tickAudioFast } from "./audio.js";
 import { handleScriptEvent } from "./commands.js";
 import { clearAllLeftoverStalkers, pauseForStrangeEvent, tickDirector } from "./director.js";
 import { isBookEventDone, isHouseSpawned, markBookEventDone, startHouseBuildNear, tickHouseBuilder } from "./house.js";
+import { clearAllHiding, removeBedHide, tickBedHide, tryToggleBedHide } from "./bedhide.js";
 import { cancelKillForPlayer, clearAllCameras, clearCameraSafe, tickKills } from "./kills.js";
 import { getStalkerInfo, tickAllStalkers } from "./stalker.js";
-import { playWorldSound, runCmd, spawnParticleSafe, vecDist } from "./util.js";
+import { runCmd, spawnParticleSafe, vecDist } from "./util.js";
 import { getHouseOrigin } from "./house.js";
 
 const activeHands = new Map();
@@ -24,7 +25,6 @@ function spawnChestHand(dim, chestPos, player) {
     if (player && player.isValid()) {
       try { ent.teleport(loc, { facingLocation: player.location, checkForBlocks: false }); } catch {}
     }
-    playWorldSound(dim, "hollowstalker.chest_hand", loc, { volume: 1.4, pitch: 0.95 });
     spawnParticleSafe(dim, "minecraft:campfire_smoke_particle", { x: loc.x, y: loc.y + 0.6, z: loc.z });
     activeHands.set(ent.id, { ent, ticks: 0 });
   } catch {
@@ -50,6 +50,7 @@ function chestContainsBook(block) {
 // Startup cleanup: clear leftover cameras & orphaned stalkers (script state resets on reload)
 system.run(() => {
   clearAllCameras();
+  clearAllHiding();
   clearAllLeftoverStalkers();
   for (const p of world.getAllPlayers()) {
     try {
@@ -63,6 +64,7 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
   try {
     const p = ev.player;
     cancelKillForPlayer(p);
+    removeBedHide(p.id);
     clearCameraSafe(p);
     applyHorrorFog(p);
     resetAudio(p);
@@ -80,27 +82,30 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
 world.afterEvents.playerLeave.subscribe((ev) => {
   try {
     removeAudio(ev.playerId);
+    removeBedHide(ev.playerId);
   } catch {}
 });
 
 // Reading the cursed red "I SEE YOU" book:
-// - Always displays "I SEE YOU" red title
-// - 15-second strange music & monster pause fires ONCE ONLY per world!
+// - Displays "I SEE YOU" red title for 51 ticks (2.55s)
+// - Folder 12 sound (book_i_see_you.ogg) fires ONCE ONLY per world when the title appears
+//   and stops cleanly the instant the title disappears!
 world.afterEvents.itemUse.subscribe((ev) => {
   try {
     if (!ev.itemStack || ev.itemStack.typeId !== "hollowstalker:iseeyou_book") return;
     const p = ev.source;
+    const titleTicks = 51;
     try {
       p.onScreenDisplay.setTitle("§4§lI SEE YOU", {
-        fadeInDuration: 5,
-        stayDuration: 80,
-        fadeOutDuration: 15,
+        fadeInDuration: 2,
+        stayDuration: 42,
+        fadeOutDuration: 7,
       });
     } catch {}
 
     if (!isBookEventDone()) {
       markBookEventDone();
-      pauseForStrangeEvent(p.id, 17);
+      pauseForStrangeEvent(p.id, 6);
       try {
         for (const s of p.dimension.getEntities({ type: "hollowstalker:hollow_stalker" })) {
           if (vecDist(s.location, p.location) <= 85) {
@@ -108,20 +113,27 @@ world.afterEvents.itemUse.subscribe((ev) => {
           }
         }
       } catch {}
-      startStrangeMusic(p);
+      startBookSound(p, titleTicks);
     }
   } catch {
     // ignore
   }
 });
 
-// Chest-hand trap (skips chest containing the "I SEE YOU" book!)
+// Bed hiding (sneak + tap/click ANY bed!) AND chest-hand trap (skips chest containing "I SEE YOU" book!)
 world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
   try {
     const b = ev.block;
-    if (!b || b.typeId !== "minecraft:chest") return;
-    if (chestContainsBook(b)) return;
+    if (!b) return;
     const p = ev.player;
+    if (b.typeId === "minecraft:bed" || b.typeId.endsWith("_bed")) {
+      if (p && p.isSneaking) {
+        tryToggleBedHide(p, b, cachedStalkers);
+      }
+      return;
+    }
+    if (b.typeId !== "minecraft:chest") return;
+    if (chestContainsBook(b)) return;
     const dim = b.dimension;
 
     // Don't double-spawn if a hand is already emerging nearby
@@ -151,11 +163,13 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
 
 let cachedStalkers = [];
 
-// 1-tick fast loop: house progressive build queue, stalker AI, kill camera/screamer, chest-hand cleanup
+// 1-tick fast loop: house progressive build queue, stalker AI, kill camera/screamer, bed hiding, book audio cutoff, chest-hand cleanup
 system.runInterval(() => {
   try { tickHouseBuilder(); } catch {}
   try { cachedStalkers = tickAllStalkers(); } catch {}
   try { tickKills(); } catch {}
+  try { tickBedHide(); } catch {}
+  try { tickAudioFast(); } catch {}
   try {
     for (const [id, h] of activeHands.entries()) {
       if (!h.ent.isValid()) {
