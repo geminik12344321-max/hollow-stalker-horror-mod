@@ -13,14 +13,14 @@ PC_ASSETS = os.path.join(PC_RES, "assets", "hollowstalker")
 PC_CLASSIC = os.path.join(PC_RES, "resourcepacks", "classic_old_horror", "assets", "minecraft", "textures")
 
 OUT_ROOT = r"C:\Users\user\.gemini\antigravity\scratch\hollow-stalker-bedrock"
-BP = os.path.join(OUT_ROOT, "HollowStalker_BP")
-RP = os.path.join(OUT_ROOT, "HollowStalker_RP")
+BP = os.path.join(OUT_ROOT, "CrimsonStalker_BP")
+RP = os.path.join(OUT_ROOT, "CrimsonStalker_RP")
 
-BP_HEADER_UUID = "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0101"
-BP_DATA_UUID   = "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0102"
-BP_SCRIPT_UUID = "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0103"
-RP_HEADER_UUID = "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0201"
-RP_RES_UUID    = "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0202"
+BP_HEADER_UUID = "7f3e9b41-2d6a-48c4-b175-3e8a4c92d201"
+BP_DATA_UUID   = "7f3e9b41-2d6a-48c4-b175-3e8a4c92d202"
+BP_SCRIPT_UUID = "7f3e9b41-2d6a-48c4-b175-3e8a4c92d203"
+RP_HEADER_UUID = "7f3e9b41-2d6a-48c4-b175-3e8a4c92d204"
+RP_RES_UUID    = "7f3e9b41-2d6a-48c4-b175-3e8a4c92d205"
 
 # ============================================================
 # PURE-PYTHON PNG WRITER (ZERO EXTERNAL DEPENDENCIES)
@@ -1110,22 +1110,22 @@ def build_packs():
     shutil.copy2(icon_src, os.path.join(BP, "pack_icon.png"))
     shutil.copy2(icon_src, os.path.join(RP, "pack_icon.png"))
 
-    # Manifests (Bedrock 1.21.40+ with stable @minecraft/server 1.15.0 — ZERO Beta toggle needed!)
+    # Manifests (Bedrock 1.21.40+ with stable @minecraft/server 1.15.0 — brand-new UUIDs & name to prevent duplicate conflict!)
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Hollow Stalker Horror Mod (BP)",
-            "description": "3-player-tall 3D crimson horror stalker, ruined bloody 2-story house, VHS camcorder, screamer & decapitation, water chase, window & door breaking.",
+            "name": "Crimson Stalker v2 [Behavior]",
+            "description": "Новая исправленная сборка: 3D-монстр (~5.4 м), разрушенный дом с 1 сундуком, VHS, скример, 2-сек расчленение, вода, окна и двери.",
             "uuid": BP_HEADER_UUID,
-            "version": [1, 0, 0],
+            "version": [2, 0, 0],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [1, 0, 0]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [1, 0, 0], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 0, 0]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 0, 0], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [1, 0, 0]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 0, 0]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1133,14 +1133,14 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Hollow Stalker Horror Mod (RP)",
-            "description": "Pure-3D sculpted crimson horror monster (26 animations), retro old textures, dense horror fog, Folder 9/10/11 horror audio & VHS camcorder HUD.",
+            "name": "Crimson Stalker v2 [Resources]",
+            "description": "Новая исправленная сборка: 3D красное лицо, 26 анимаций, старые текстуры, густой туман, звуки из папок 9/10/11 и VHS-оверлей.",
             "uuid": RP_HEADER_UUID,
-            "version": [1, 0, 0],
+            "version": [2, 0, 0],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "resources", "uuid": RP_RES_UUID, "version": [1, 0, 0]},
+            {"type": "resources", "uuid": RP_RES_UUID, "version": [2, 0, 0]},
         ],
     })
 

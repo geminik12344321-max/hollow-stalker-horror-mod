@@ -1,24 +1,24 @@
-# Hollow Stalker — Хоррор-мод для Minecraft Bedrock (телефон)
+# Crimson Stalker v2 — Хоррор-мод для Minecraft Bedrock (телефон)
 
-![Hollow Stalker](docs/assets/icon.jpg)
+![Crimson Stalker v2](docs/assets/icon.jpg)
 
-[![Скачать .mcaddon](https://img.shields.io/badge/Скачать-HollowStalker.mcaddon-b8121c?style=for-the-badge)](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/HollowStalker.mcaddon)
+[![Скачать .mcaddon](https://img.shields.io/badge/Скачать-CrimsonStalker_v2.mcaddon-b8121c?style=for-the-badge)](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2.mcaddon)
 [![Страница загрузки](https://img.shields.io/badge/Страница_для_телефона-GitHub_Pages-222222?style=for-the-badge)](https://geminik12344321-max.github.io/hollow-stalker-horror-mod/)
 
-Страшный хоррор-мод **Hollow Stalker** для **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
+Страшный хоррор-мод **Crimson Stalker v2** (новые название и UUID — **не конфликтует** со старыми/сломанными сборками и не выдаёт ошибку дубликата!) для **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
 Откройте [страницу загрузки](https://geminik12344321-max.github.io/hollow-stalker-horror-mod/) на телефоне и нажмите **«Скачать и добавить в Minecraft»**.
 
 ---
 
 ## Установка на телефон
 
-- **Android:** скачайте [`HollowStalker.mcaddon`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/HollowStalker.mcaddon) → нажмите на файл → выберите **«Открыть в Minecraft»**.
+- **Android:** скачайте [`CrimsonStalker_v2.mcaddon`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2.mcaddon) → нажмите на файл → выберите **«Открыть в Minecraft»**.
 - **iOS:** сохраните `.mcaddon` в приложение «Файлы» → нажмите на файл → **Поделиться → Minecraft**.
-- **Настройки мира:** активируйте оба пакета — **Hollow Stalker Horror Mod (BP)** и **Hollow Stalker Horror Mod (RP)**. Экспериментальные переключатели **не требуются** (`@minecraft/server 1.15.0` — стабильное API).
+- **Настройки мира:** активируйте оба пакета — **Crimson Stalker v2 [Behavior]** и **Crimson Stalker v2 [Resources]**. Если стояла старая версия — отключите её. Экспериментальные переключатели **не требуются** (`@minecraft/server 1.15.0` — стабильное API).
 - **Важно:** поднимите громкость **«Музыка»** в настройках игры выше `0%`, чтобы играли эмбиент, треки приближения и событие книги.
 - **Читы:** нужны только для тестовых команд `/scriptevent`.
 
-*(Если `.mcaddon` не импортируется одним файлом, скачайте по отдельности [`HollowStalker_BP.mcpack`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/HollowStalker_BP.mcpack) и [`HollowStalker_RP.mcpack`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/HollowStalker_RP.mcpack).)*
+*(Если `.mcaddon` не импортируется одним файлом, скачайте по отдельности [`CrimsonStalker_v2_BP.mcpack`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2_BP.mcpack) и [`CrimsonStalker_v2_RP.mcpack`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2_RP.mcpack).)*
 
 ---
 

@@ -1,11 +1,11 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Hollow Stalker Horror Mod (BP)",
-    "description": "3-player-tall 3D crimson horror stalker, ruined bloody 2-story house, VHS camcorder, screamer & decapitation, water chase, window & door breaking.",
-    "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0101",
+    "name": "Crimson Stalker v2 [Behavior]",
+    "description": "Новая исправленная сборка: 3D-монстр (~5.4 м), разрушенный дом с 1 сундуком, VHS, скример, 2-сек расчленение, вода, окна и двери.",
+    "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d201",
     "version": [
-      1,
+      2,
       0,
       0
     ],
@@ -18,9 +18,9 @@
   "modules": [
     {
       "type": "data",
-      "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0102",
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d202",
       "version": [
-        1,
+        2,
         0,
         0
       ]
@@ -28,9 +28,9 @@
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0103",
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d203",
       "version": [
-        1,
+        2,
         0,
         0
       ],
@@ -39,9 +39,9 @@
   ],
   "dependencies": [
     {
-      "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0201",
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d204",
       "version": [
-        1,
+        2,
         0,
         0
       ]
