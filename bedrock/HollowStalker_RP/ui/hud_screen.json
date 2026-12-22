@@ -1,0 +1,63 @@
+{
+  "namespace": "hud",
+  "hollow_vhs_overlay": {
+    "type": "image",
+    "texture": "textures/ui/vhs_overlay",
+    "layer": -2,
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "fill": true,
+    "alpha": 0.84,
+    "ignored": false
+  },
+  "hollow_screamer_overlay": {
+    "type": "panel",
+    "layer": 160,
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "controls": [
+      {
+        "screamer_bg": {
+          "type": "image",
+          "texture": "textures/ui/screamer_face",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "fill": true,
+          "layer": 161
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_title_text_string = '§h§s§c§r')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "hollow_vhs_overlay@hud.hollow_vhs_overlay": {}
+          },
+          {
+            "hollow_screamer_overlay@hud.hollow_screamer_overlay": {}
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Hollow Stalker Horror Mod (RP)",
+    "description": "Pure-3D sculpted crimson horror monster (26 animations), retro old textures, dense horror fog, Folder 9/10/11 horror audio & VHS camcorder HUD.",
+    "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0201",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      40
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9a4c6e12-4b88-4c1f-9a21-6c7d8e9f0202",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

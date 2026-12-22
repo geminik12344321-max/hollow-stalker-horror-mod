@@ -1,0 +1,186 @@
+// scripts_src/main.js
+// Entry point for Hollow Stalker Bedrock Edition (@minecraft/server 1.15.0)
+import { system, world } from "@minecraft/server";
+import { removeAudio, resetAudio, startStrangeMusic, tickAudio } from "./audio.js";
+import { handleScriptEvent } from "./commands.js";
+import { clearAllLeftoverStalkers, pauseForStrangeEvent, tickDirector } from "./director.js";
+import { isBookEventDone, isHouseSpawned, markBookEventDone, startHouseBuildNear, tickHouseBuilder } from "./house.js";
+import { cancelKillForPlayer, clearAllCameras, clearCameraSafe, tickKills } from "./kills.js";
+import { getStalkerInfo, tickAllStalkers } from "./stalker.js";
+import { playWorldSound, runCmd, spawnParticleSafe, vecDist } from "./util.js";
+import { getHouseOrigin } from "./house.js";
+
+const activeHands = new Map();
+
+function applyHorrorFog(player) {
+  runCmd(player, "fog @s remove hs_fog");
+  runCmd(player, "fog @s push hollowstalker:horror_fog hs_fog");
+}
+
+function spawnChestHand(dim, chestPos, player) {
+  try {
+    const loc = { x: Math.floor(chestPos.x) + 0.5, y: Math.floor(chestPos.y) + 0.6, z: Math.floor(chestPos.z) + 0.5 };
+    const ent = dim.spawnEntity("hollowstalker:chest_hand", loc);
+    if (player && player.isValid()) {
+      try { ent.teleport(loc, { facingLocation: player.location, checkForBlocks: false }); } catch {}
+    }
+    playWorldSound(dim, "hollowstalker.chest_hand", loc, { volume: 1.4, pitch: 0.95 });
+    spawnParticleSafe(dim, "minecraft:campfire_smoke_particle", { x: loc.x, y: loc.y + 0.6, z: loc.z });
+    activeHands.set(ent.id, { ent, ticks: 0 });
+  } catch {
+    // ignore
+  }
+}
+
+function chestContainsBook(block) {
+  try {
+    const inv = block.getComponent("minecraft:inventory");
+    const c = inv && inv.container;
+    if (!c) return false;
+    for (let i = 0; i < c.size; i++) {
+      const item = c.getItem(i);
+      if (item && item.typeId === "hollowstalker:iseeyou_book") return true;
+    }
+  } catch {
+    // ignore
+  }
+  return false;
+}
+
+// Startup cleanup: clear leftover cameras & orphaned stalkers (script state resets on reload)
+system.run(() => {
+  clearAllCameras();
+  clearAllLeftoverStalkers();
+  for (const p of world.getAllPlayers()) {
+    try {
+      applyHorrorFog(p);
+      resetAudio(p);
+    } catch {}
+  }
+});
+
+world.afterEvents.playerSpawn.subscribe((ev) => {
+  try {
+    const p = ev.player;
+    cancelKillForPlayer(p);
+    clearCameraSafe(p);
+    applyHorrorFog(p);
+    resetAudio(p);
+    if (ev.initialSpawn) {
+      clearAllLeftoverStalkers();
+      if (!isHouseSpawned() && p.dimension.id === "minecraft:overworld") {
+        startHouseBuildNear(p.dimension, p.location, false);
+      }
+    }
+  } catch {
+    // ignore
+  }
+});
+
+world.afterEvents.playerLeave.subscribe((ev) => {
+  try {
+    removeAudio(ev.playerId);
+  } catch {}
+});
+
+// Reading the cursed red "I SEE YOU" book:
+// - Always displays "I SEE YOU" red title
+// - 15-second strange music & monster pause fires ONCE ONLY per world!
+world.afterEvents.itemUse.subscribe((ev) => {
+  try {
+    if (!ev.itemStack || ev.itemStack.typeId !== "hollowstalker:iseeyou_book") return;
+    const p = ev.source;
+    try {
+      p.onScreenDisplay.setTitle("§4§lI SEE YOU", {
+        fadeInDuration: 5,
+        stayDuration: 80,
+        fadeOutDuration: 15,
+      });
+    } catch {}
+
+    if (!isBookEventDone()) {
+      markBookEventDone();
+      pauseForStrangeEvent(p.id, 17);
+      try {
+        for (const s of p.dimension.getEntities({ type: "hollowstalker:hollow_stalker" })) {
+          if (vecDist(s.location, p.location) <= 85) {
+            try { s.remove(); } catch {}
+          }
+        }
+      } catch {}
+      startStrangeMusic(p);
+    }
+  } catch {
+    // ignore
+  }
+});
+
+// Chest-hand trap (skips chest containing the "I SEE YOU" book!)
+world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
+  try {
+    const b = ev.block;
+    if (!b || b.typeId !== "minecraft:chest") return;
+    if (chestContainsBook(b)) return;
+    const p = ev.player;
+    const dim = b.dimension;
+
+    // Don't double-spawn if a hand is already emerging nearby
+    for (const h of activeHands.values()) {
+      if (h.ent.isValid() && vecDist(h.ent.location, b.location) < 1.8) return;
+    }
+
+    const hp = getHouseOrigin();
+    const nearHouse = hp ? vecDist(b.location, hp) < 26 : false;
+    const chance = nearHouse ? 0.25 : 0.08;
+    if (Math.random() < chance) {
+      spawnChestHand(dim, b.location, p);
+    }
+  } catch {
+    // ignore
+  }
+});
+
+// ScriptEvent test commands
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  try {
+    handleScriptEvent(ev, spawnChestHand);
+  } catch {
+    // ignore
+  }
+});
+
+let cachedStalkers = [];
+
+// 1-tick fast loop: house progressive build queue, stalker AI, kill camera/screamer, chest-hand cleanup
+system.runInterval(() => {
+  try { tickHouseBuilder(); } catch {}
+  try { cachedStalkers = tickAllStalkers(); } catch {}
+  try { tickKills(); } catch {}
+  try {
+    for (const [id, h] of activeHands.entries()) {
+      if (!h.ent.isValid()) {
+        activeHands.delete(id);
+        continue;
+      }
+      h.ticks++;
+      if (h.ticks >= 36) {
+        spawnParticleSafe(h.ent.dimension, "minecraft:campfire_smoke_particle", h.ent.location);
+        try { h.ent.remove(); } catch {}
+        activeHands.delete(id);
+      }
+    }
+  } catch {}
+}, 1);
+
+// 20-tick (1s) director & mutually exclusive horror music controller
+system.runInterval(() => {
+  try { tickDirector(cachedStalkers); } catch {}
+  try {
+    for (const p of world.getAllPlayers()) {
+      try {
+        if (!p.isValid()) continue;
+        tickAudio(p, cachedStalkers, getStalkerInfo);
+      } catch {}
+    }
+  } catch {}
+}, 20);

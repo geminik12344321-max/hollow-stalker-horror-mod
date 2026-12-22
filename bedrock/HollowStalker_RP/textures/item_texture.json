@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "hollowstalker",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "hollowstalker_iseeyou_book": {
+      "textures": "textures/items/iseeyou_book"
+    }
+  }
+}

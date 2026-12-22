@@ -1,0 +1,8 @@
+node_modules/
+typecheck/
+verify_renders/
+dist/
+*.pyc
+__pycache__/
+*.jar
+.DS_Store

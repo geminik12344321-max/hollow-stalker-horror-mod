@@ -1,0 +1,28 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "hollowstalker:horror_fog"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 9.0,
+        "fog_end": 44.0,
+        "fog_color": "#5C6468",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 6.0,
+        "fog_end": 30.0,
+        "fog_color": "#454C50",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 2.0,
+        "fog_end": 14.0,
+        "fog_color": "#142428",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}
