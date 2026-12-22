@@ -79,6 +79,15 @@
           "stream": true
         }
       ]
+    },
+    "hollowstalker.screamer_jump": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/screamer_jump",
+          "volume": 1.4
+        }
+      ]
     }
   }
 }

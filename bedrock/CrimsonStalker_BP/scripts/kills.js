@@ -5,7 +5,7 @@
 //   bounces, slides ~2.2 blocks & tumbles on floor for 2s (ticks 8..48) -> black fade -> kill.
 // Always clears camera on kill, spawn, leave, error, and script startup!
 import { EasingType, EntityDamageCause, world } from "@minecraft/server";
-import { faceYaw, isKillablePlayer, vecHorizDist, vecNorm } from "./util.js";
+import { faceYaw, isKillablePlayer, playSoundSafe, runCmd, vecHorizDist, vecNorm } from "./util.js";
 
 const activeKills = new Map();
 
@@ -17,10 +17,26 @@ export function clearCameraSafe(player) {
   }
 }
 
+// Forcefully clears cached #hud_title_text_string='§h§s§c§r' across mobile & Windows clients!
+export function clearScreamerOverlay(player) {
+  if (!player) return;
+  try { runCmd(player, "title @s title §r"); } catch {}
+  try { runCmd(player, "title @s clear"); } catch {}
+  try { runCmd(player, "stopsound @s hollowstalker.screamer_jump"); } catch {}
+  try {
+    player.onScreenDisplay.setTitle(" ", {
+      fadeInDuration: 0,
+      stayDuration: 0,
+      fadeOutDuration: 0,
+    });
+  } catch {}
+}
+
 export function clearAllCameras() {
   try {
     for (const p of world.getAllPlayers()) {
       clearCameraSafe(p);
+      clearScreamerOverlay(p);
     }
   } catch {
     // ignore
@@ -35,6 +51,7 @@ export function cancelKillForPlayer(player) {
   if (!player) return;
   activeKills.delete(player.id);
   clearCameraSafe(player);
+  clearScreamerOverlay(player);
 }
 
 function executeLethalDamage(player, stalker) {
@@ -63,16 +80,17 @@ function executeLethalDamage(player, stalker) {
 export function startScreamerKill(player, stalker, onComplete) {
   if (!isKillablePlayer(player) || activeKills.has(player.id)) return false;
 
-  // 1) Fire fullscreen 2D screamer overlay via HUD title trigger (works where custom UI bindings run)
+  // 1) Fire fullscreen 2D screamer overlay + Folder 13 screamer sound (half-life-skrimer.mp3)!
   try {
     player.onScreenDisplay.setTitle("§h§s§c§r", {
       fadeInDuration: 0,
-      stayDuration: 28,
-      fadeOutDuration: 4,
+      stayDuration: 22,
+      fadeOutDuration: 0,
     });
   } catch {
     // ignore
   }
+  playSoundSafe(player, "hollowstalker.screamer_jump", { volume: 1.5, pitch: 1.0 });
   // 2) Guaranteed 3D in-your-face Screamer camera locking right onto monster's eyes & fanged jaw!
   let camLoc;
   let camYaw = 0;
@@ -114,7 +132,7 @@ export function startScreamerKill(player, stalker, onComplete) {
     stalker,
     onComplete,
     ticks: 0,
-    totalTicks: 18,
+    totalTicks: 22,
     camLoc,
     camYaw,
     camPitch,
@@ -240,8 +258,14 @@ export function tickKills() {
         }
         if (k.ticks >= k.totalTicks) {
           activeKills.delete(playerId);
+          // Clear screamer overlay BEFORE & AFTER lethal damage so it never sticks after respawn!
+          try { runCmd(p, "title @s title §r"); } catch {}
+          try { runCmd(p, "title @s clear"); } catch {}
+          try { p.onScreenDisplay.setTitle(" ", { fadeInDuration: 0, stayDuration: 0, fadeOutDuration: 0 }); } catch {}
           clearCameraSafe(p);
           executeLethalDamage(p, k.stalker);
+          try { runCmd(p, "title @s title §r"); } catch {}
+          try { runCmd(p, "title @s clear"); } catch {}
           if (k.onComplete) k.onComplete();
         }
         continue;
@@ -332,10 +356,11 @@ export function tickKills() {
         if (k.onComplete) k.onComplete();
       }
     } catch {
-      // Guarantee camera is never stranded on error
+      // Guarantee camera & screamer overlay are never stranded on error
       activeKills.delete(playerId);
       try {
         clearCameraSafe(k.player);
+        clearScreamerOverlay(k.player);
       } catch {}
     }
   }

@@ -1450,15 +1450,15 @@ def build_packs():
             "name": "Crimson Stalker v2 [Behavior]",
             "description": "3D-монстр (~5.4 м), 34 анимации, исправленный бег на четвереньках, разрушенный дом с 1 сундуком, VHS, скример, расчленение, вода, окна, двери.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 2, 0],
+            "version": [2, 3, 0],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 2, 0]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 2, 0], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 0]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 0], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 2, 0]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 0]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1469,10 +1469,10 @@ def build_packs():
             "name": "Crimson Stalker v2 [Resources]",
             "description": "Жуткое 3D красное лицо (512px атлас), 34 приземлённые анимации, старые текстуры, густой туман, ТОЛЬКО твои звуки (папки 9/10/11/12) и VHS.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 2, 0],
+            "version": [2, 3, 0],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 2, 0]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 0]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
@@ -1611,8 +1611,10 @@ def build_packs():
     reg_sound("hollowstalker.gameplay_ambient", os.path.join(pc_sounds, "gameplay_ambient_1.ogg"), "gameplay_ambient_1", "music", True, 0.55)
     # Folder 11: door break bang
     reg_sound("hollowstalker.door_bang", os.path.join(pc_sounds, "door_bang.ogg"), "door_bang", "hostile", False, 1.4)
-    # Folder 12: book "I SEE YOU" (plays when title appears, stops when title vanishes!)
+    # Folder 12: book "I SEE YOU" (plays ONCE when title appears, stops when title vanishes!)
     reg_sound("hollowstalker.book_i_see_you", os.path.join(CUSTOM_AUDIO, "book_i_see_you.ogg"), "book_i_see_you", "music", True, 1.0)
+    # Folder 13: screamer jumpscare (half-life-skrimer.mp3) — instant full-loudness playback!
+    reg_sound("hollowstalker.screamer_jump", os.path.join(CUSTOM_AUDIO, "screamer_jump.ogg"), "screamer_jump", "ui", False, 1.4)
 
     write_json(os.path.join(RP, "sounds", "sound_definitions.json"), {
         "format_version": "1.14.0",
@@ -1696,7 +1698,7 @@ def build_packs():
         "namespace": "hud",
         "hollow_vhs_overlay": {"type": "image", "texture": "textures/ui/vhs_overlay", "layer": -2, "size": ["100%", "100%"], "fill": True, "alpha": 0.84, "ignored": False},
         "hollow_screamer_overlay": {
-            "type": "panel", "layer": 160, "size": ["100%", "100%"],
+            "type": "panel", "layer": 160, "size": ["100%", "100%"], "visible": False,
             "controls": [{"screamer_bg": {"type": "image", "texture": "textures/ui/screamer_face", "size": ["100%", "100%"], "fill": True, "layer": 161}}],
             "bindings": [{"binding_name": "#hud_title_text_string"}, {"binding_type": "view", "source_property_name": "(#hud_title_text_string = '§h§s§c§r')", "target_property_name": "#visible"}],
         },

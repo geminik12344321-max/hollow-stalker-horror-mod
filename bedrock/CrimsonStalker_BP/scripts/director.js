@@ -395,7 +395,8 @@ export function tickDirector(stalkerList) {
 
         let cd = cooldowns.get(pid);
         if (cd === undefined) {
-          cd = randInt(32, 56);
+          // Generous initial suspenseful calm before the very first unexpected appearance!
+          cd = randInt(75, 125);
           cooldowns.set(pid, cd);
           continue;
         }
@@ -404,7 +405,7 @@ export function tickDirector(stalkerList) {
           continue;
         }
         if (nearby.length > 0) {
-          cooldowns.set(pid, isNight ? 8 : 11);
+          cooldowns.set(pid, isNight ? 24 : 34);
           continue;
         }
 
@@ -416,30 +417,30 @@ export function tickDirector(stalkerList) {
         let spawned = false;
         if (isNight || nearHouse) {
           const roll = Math.random();
-          if (roll < 0.14) spawned = trySpawnStareTrigger(dim, player);
-          else if (roll < 0.34) spawned = trySpawnHorrorVariant(dim, player, true);
-          else if (roll < 0.50) spawned = trySpawnUnexpectedSpot(dim, player, true);
-          else if (roll < 0.62) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.70) spawned = trySpawnCornerPeek(dim, player);
-          else if (roll < 0.92) spawned = trySpawnAggressiveHunt(dim, player);
+          // Rare, eerie, mostly unexpected appearances instead of constant chase spam!
+          if (roll < 0.24) spawned = trySpawnUnexpectedSpot(dim, player, true);
+          else if (roll < 0.44) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.62) spawned = trySpawnCornerPeek(dim, player) || trySpawnUnexpectedSpot(dim, player, false);
+          else if (roll < 0.76) spawned = trySpawnHorrorVariant(dim, player, true);
+          else if (roll < 0.87) spawned = trySpawnStareTrigger(dim, player);
+          else if (roll < 0.94) spawned = trySpawnAggressiveHunt(dim, player);
           else spawned = trySpawnDistantWave(dim, player);
           if (spawned) seenCounts.set(pid, seen + 1);
-          cooldowns.set(pid, spawned ? (Math.random() < 0.42 ? randInt(8, 15) : randInt(16, 30)) : 5);
+          cooldowns.set(pid, spawned ? (Math.random() < 0.15 ? randInt(28, 45) : randInt(62, 130)) : 18);
         } else {
           const roll = Math.random();
-          if (roll < 0.16) spawned = trySpawnStareTrigger(dim, player);
-          else if (roll < 0.40) spawned = trySpawnHorrorVariant(dim, player, false);
-          else if (roll < 0.58) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 2);
-          else if (roll < 0.74) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.84) spawned = trySpawnCornerPeek(dim, player);
-          else if (roll < 0.92) spawned = trySpawnDistantWave(dim, player);
-          else if (seen >= 1) spawned = trySpawnAggressiveHunt(dim, player);
+          if (roll < 0.28) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 2);
+          else if (roll < 0.50) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.66) spawned = trySpawnCornerPeek(dim, player);
+          else if (roll < 0.79) spawned = trySpawnHorrorVariant(dim, player, false);
+          else if (roll < 0.88) spawned = trySpawnDistantWave(dim, player);
+          else if (roll < 0.95) spawned = trySpawnStareTrigger(dim, player);
           else spawned = trySpawnStalkBehind(dim, player);
           if (spawned) seenCounts.set(pid, seen + 1);
           const nextCd = isMorning
-            ? Math.random() < 0.4 ? randInt(10, 19) : randInt(20, 37)
-            : Math.random() < 0.35 ? randInt(12, 23) : randInt(24, 45);
-          cooldowns.set(pid, spawned ? nextCd : 8);
+            ? Math.random() < 0.12 ? randInt(38, 60) : randInt(75, 155)
+            : Math.random() < 0.12 ? randInt(50, 78) : randInt(105, 215);
+          cooldowns.set(pid, spawned ? nextCd : 24);
         }
       } catch {
         // isolate per-player error

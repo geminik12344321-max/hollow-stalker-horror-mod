@@ -6,7 +6,7 @@ import { handleScriptEvent } from "./commands.js";
 import { clearAllLeftoverStalkers, pauseForStrangeEvent, tickDirector } from "./director.js";
 import { isBookEventDone, isHouseSpawned, markBookEventDone, startHouseBuildNear, tickHouseBuilder } from "./house.js";
 import { clearAllHiding, removeBedHide, tickBedHide, tryToggleBedHide } from "./bedhide.js";
-import { cancelKillForPlayer, clearAllCameras, clearCameraSafe, tickKills } from "./kills.js";
+import { cancelKillForPlayer, clearAllCameras, clearCameraSafe, clearScreamerOverlay, tickKills } from "./kills.js";
 import { getStalkerInfo, tickAllStalkers } from "./stalker.js";
 import { runCmd, spawnParticleSafe, vecDist } from "./util.js";
 import { getHouseOrigin } from "./house.js";
@@ -54,6 +54,7 @@ system.run(() => {
   clearAllLeftoverStalkers();
   for (const p of world.getAllPlayers()) {
     try {
+      clearScreamerOverlay(p);
       applyHorrorFog(p);
       resetAudio(p);
     } catch {}
@@ -66,6 +67,12 @@ world.afterEvents.playerSpawn.subscribe((ev) => {
     cancelKillForPlayer(p);
     removeBedHide(p.id);
     clearCameraSafe(p);
+    clearScreamerOverlay(p);
+    try { p.removeEffect("darkness"); } catch {}
+    try { p.removeEffect("slowness"); } catch {}
+    // Backup clears after respawn HUD finishes initializing on mobile clients!
+    system.runTimeout(() => { try { if (p.isValid()) clearScreamerOverlay(p); } catch {} }, 6);
+    system.runTimeout(() => { try { if (p.isValid()) clearScreamerOverlay(p); } catch {} }, 22);
     applyHorrorFog(p);
     resetAudio(p);
     if (ev.initialSpawn) {
@@ -87,12 +94,13 @@ world.afterEvents.playerLeave.subscribe((ev) => {
 });
 
 // Reading the cursed red "I SEE YOU" book:
-// - Displays "I SEE YOU" red title for 51 ticks (2.55s)
-// - Folder 12 sound (book_i_see_you.ogg) fires ONCE ONLY per world when the title appears
-//   and stops cleanly the instant the title disappears!
+// - STRICTLY ONCE ONLY per world: title + Folder 12 sound + short pause!
+// - Repeat clicks after activation do nothing (no repeat text, no repeat sound!)
 world.afterEvents.itemUse.subscribe((ev) => {
   try {
     if (!ev.itemStack || ev.itemStack.typeId !== "hollowstalker:iseeyou_book") return;
+    if (isBookEventDone()) return;
+    markBookEventDone();
     const p = ev.source;
     const titleTicks = 51;
     try {
@@ -102,19 +110,15 @@ world.afterEvents.itemUse.subscribe((ev) => {
         fadeOutDuration: 7,
       });
     } catch {}
-
-    if (!isBookEventDone()) {
-      markBookEventDone();
-      pauseForStrangeEvent(p.id, 6);
-      try {
-        for (const s of p.dimension.getEntities({ type: "hollowstalker:hollow_stalker" })) {
-          if (vecDist(s.location, p.location) <= 85) {
-            try { s.remove(); } catch {}
-          }
+    pauseForStrangeEvent(p.id, 14);
+    try {
+      for (const s of p.dimension.getEntities({ type: "hollowstalker:hollow_stalker" })) {
+        if (vecDist(s.location, p.location) <= 85) {
+          try { s.remove(); } catch {}
         }
-      } catch {}
-      startBookSound(p, titleTicks);
-    }
+      }
+    } catch {}
+    startBookSound(p, titleTicks);
   } catch {
     // ignore
   }
