@@ -56,23 +56,23 @@ def write_text(path, text):
         f.write(text)
 
 # ============================================================
-# 1. HIGH-RES 512x512 HORROR ENTITY ATLAS (4x4 grid of 128x128 tiles!)
-# Dedicated terrifying painted front face, deeply shadowed bloodshot eyes,
-# raw flayed clotted crimson flesh, weeping blood streaks, blackened bone!
+# 1. PHOTOREALISTIC 1024x1024 HORROR ENTITY ATLAS (4x4 grid of 256x256 tiles!)
+# Vectorized NumPy multi-octave FBM, branching capillaries, wet glossy specular sheen,
+# coagulated dried blood vs fresh arterial drips, cracked decayed bone & bloodshot wet eyes!
 # ============================================================
 TILE_UV = {
-    "face_front":     (2,   2,   124, 124),  # (0,0) hyper-detailed flayed crimson horror face front!
-    "crimson_face":   (130, 2,   124, 124),  # (1,0) raw dark clotted flayed crimson skull skin
-    "socket_dark":    (258, 2,   124, 124),  # (2,0) blackened bruised orbital hollow shadow
-    "eyeball_sclera": (386, 2,   124, 124),  # (3,0) dirty sunken yellowed-grey bloodshot eyeball!
-    "void_black":     (2,   130, 124, 124),  # (0,1) pitch-black staring void pupil / throat abyss
-    "exposed_bone":   (130, 130, 124, 124),  # (1,1) decayed blood-stained skeletal ribs/spine/sternum
-    "body_flesh":     (258, 130, 124, 124),  # (2,1) corpse-ash & dried crimson striated limbs
-    "rotting_core":   (386, 130, 124, 124),  # (3,1) clotted dark arterial blood core & cheek sinews
-    "bloody_claws":   (2,   258, 124, 124),  # (0,2) dark blackened razor claws tipped in wet blood
-    "stained_teeth":  (130, 258, 124, 124),  # (1,2) filthy dark-rooted yellow-ivory needle fangs
-    "jaw_front":      (258, 258, 124, 124),  # (2,2) stretched blood-dripping crimson chin skin
-    "cheek_sinew":    (386, 258, 124, 124),  # (3,2) wet stretched torn muscle fibers
+    "face_front":     (4,   4,   248, 248),  # (0,0) realistic flayed wet crimson skull face front
+    "crimson_face":   (260, 4,   248, 248),  # (1,0) raw glistening clotted crimson skull tissue
+    "socket_dark":    (516, 4,   248, 248),  # (2,0) bruised purple-black necrotic orbital hollow
+    "eyeball_sclera": (772, 4,   248, 248),  # (3,0) wet bloodshot staring human eyeball + glint
+    "void_black":     (4,   260, 248, 248),  # (0,1) pitch-black throat abyss / void pupil
+    "exposed_bone":   (260, 260, 248, 248),  # (1,1) cracked decayed marrow bone & blood smears
+    "body_flesh":     (516, 260, 248, 248),  # (2,1) livor-mortis striated corpse flesh & tendons
+    "rotting_core":   (772, 260, 248, 248),  # (3,1) glistening torn arterial visceral core
+    "bloody_claws":   (4,   516, 248, 248),  # (0,2) obsidian keratin tipped in fresh wet blood
+    "stained_teeth":  (260, 516, 248, 248),  # (1,2) bloody root -> decayed yellow-ivory razor tip
+    "jaw_front":      (516, 516, 248, 248),  # (2,2) stretched torn chin skin + dripping blood
+    "cheek_sinew":    (772, 516, 248, 248),  # (3,2) shredded wet muscle fibers & pale fascia
 }
 
 def per_face_uv(tile_name, front_tile=None):
@@ -85,175 +85,183 @@ def per_face_uv(tile_name, front_tile=None):
     return out
 
 def generate_entity_atlas(out_path):
-    W, H = 512, 512
-    buf = bytearray(W * H * 4)
+    import numpy as np
+    TS = 256
+    W, H = TS * 4, TS * 4
+    atlas = np.zeros((H, W, 4), dtype=np.uint8)
+    atlas[..., 3] = 255
 
-    def hash_noise(x, y, seed):
-        n = (x * 374761393 + y * 668265263 + seed * 1442695041) & 0xFFFFFFFF
-        n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-        return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
-
-    def smooth_noise(x, y, scale, seed):
-        fx, fy = x / scale, y / scale
-        ix, iy = int(math.floor(fx)), int(math.floor(fy))
-        tx, ty = fx - ix, fy - iy
-        tx = tx * tx * (3.0 - 2.0 * tx)
-        ty = ty * ty * (3.0 - 2.0 * ty)
-        v00 = hash_noise(ix, iy, seed)
-        v10 = hash_noise(ix + 1, iy, seed)
-        v01 = hash_noise(ix, iy + 1, seed)
-        v11 = hash_noise(ix + 1, iy + 1, seed)
+    def vnoise(xs, ys, scale, seed):
+        fx = xs / scale
+        fy = ys / scale
+        ix = np.floor(fx).astype(np.int64)
+        iy = np.floor(fy).astype(np.int64)
+        tx = fx - ix; tx = tx * tx * (3.0 - 2.0 * tx)
+        ty = fy - iy; ty = ty * ty * (3.0 - 2.0 * ty)
+        def h(gx, gy):
+            n = (gx * 374761393 + gy * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+            n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+            return ((n ^ (n >> 16)) & 0xFFFF).astype(np.float32) / 65535.0
+        v00 = h(ix, iy); v10 = h(ix + 1, iy); v01 = h(ix, iy + 1); v11 = h(ix + 1, iy + 1)
         return (v00 + (v10 - v00) * tx) + ((v01 + (v11 - v01) * tx) - (v00 + (v10 - v00) * tx)) * ty
 
-    def fbm(x, y, seed):
-        return (smooth_noise(x, y, 22.0, seed) * 0.48
-                + smooth_noise(x, y, 10.0, seed + 17) * 0.28
-                + smooth_noise(x, y, 4.5, seed + 41) * 0.16
-                + smooth_noise(x, y, 2.0, seed + 73) * 0.08)
+    def fbm(xs, ys, seed):
+        return (vnoise(xs, ys, 54.0, seed) * 0.42
+                + vnoise(xs, ys, 24.0, seed + 17) * 0.27
+                + vnoise(xs, ys, 10.5, seed + 41) * 0.17
+                + vnoise(xs, ys, 4.5,  seed + 73) * 0.09
+                + vnoise(xs, ys, 2.0,  seed + 109) * 0.05)
 
-    def set_px(x, y, r, g, b, a=255):
-        i = (y * W + x) * 4
-        buf[i]     = max(0, min(255, int(r)))
-        buf[i + 1] = max(0, min(255, int(g)))
-        buf[i + 2] = max(0, min(255, int(b)))
-        buf[i + 3] = max(0, min(255, int(a)))
+    gx, gy = np.meshgrid(np.arange(TS, dtype=np.float32), np.arange(TS, dtype=np.float32))
+    u = gx / (TS - 1.0)
+    v = gy / (TS - 1.0)
 
-    for ty in range(4):
-        for tx in range(4):
-            ox, oy = tx * 128, ty * 128
-            for ly in range(128):
-                for lx in range(128):
-                    x, y = ox + lx, oy + ly
-                    u, v = lx / 127.0, ly / 127.0
-                    n = fbm(lx, ly, tx * 13 + ty * 37 + 11)
-                    n2 = fbm(lx * 1.7, ly * 0.9, tx * 29 + ty * 53 + 5)
-                    vein = abs(math.sin(lx * 0.16 + n * 5.2) * math.cos(ly * 0.12 - n * 4.4))
-                    capillary = max(0.0, 1.0 - vein * 3.8)
+    def put_tile(tx, ty, r, g, b):
+        ox, oy = tx * TS, ty * TS
+        atlas[oy:oy + TS, ox:ox + TS, 0] = np.clip(r, 0, 255).astype(np.uint8)
+        atlas[oy:oy + TS, ox:ox + TS, 1] = np.clip(g, 0, 255).astype(np.uint8)
+        atlas[oy:oy + TS, ox:ox + TS, 2] = np.clip(b, 0, 255).astype(np.uint8)
 
-                    if (tx, ty) == (0, 0):  # face_front: VHS analog-horror gaunt crimson skull!
-                        # Dark raw flayed crimson with subtle vertical sinew streaks
-                        muscle = math.sin((u - 0.5) * 48.0 + n * 3.2) * 0.5 + 0.5
-                        r = 46 + n * 76 + muscle * 16 - capillary * 28
-                        g = 4 + n * 10 - capillary * 4
-                        b = 4 + n * 9 - capillary * 4
+    # (0,0) face_front: photorealistic wet flayed crimson horror skull
+    n = fbm(gx, gy, 11); n2 = fbm(gx * 1.8, gy * 1.2, 31); n3 = vnoise(gx, gy, 3.0, 57)
+    vein = np.abs(np.sin(gx * 0.09 + n * 6.5) * np.cos(gy * 0.07 - n2 * 5.2))
+    cap = np.clip(1.0 - vein * 4.4, 0.0, 1.0)
+    muscle = np.sin((u - 0.5) * 58.0 + n * 4.5) * 0.5 + 0.5
+    wet = np.clip((n2 - 0.58) * 3.8, 0.0, 1.0) * (0.4 + 0.6 * muscle)
+    r = 42.0 + n * 78.0 + muscle * 20.0 - cap * 30.0 + wet * 48.0
+    g = 5.0 + n * 10.0 - cap * 4.0 + wet * 14.0
+    b = 6.0 + n * 10.0 - cap * 3.0 + wet * 16.0
+    # Subtle bruised necrotic darkening around oval silhouette & temples
+    oval = np.hypot((u - 0.5) / 0.46, (v - 0.50) / 0.52)
+    vig = np.clip(1.0 - np.maximum(0.0, oval - 0.36) * 1.50, 0.0, 1.0)
+    r *= (0.12 + 0.88 * vig); g *= (0.09 + 0.91 * vig); b *= (0.12 + 0.88 * vig)
+    # Realistic fine horizontal skin wrinkles + glabella frown
+    wr = np.exp(-((np.sin(v * 64.0 + n * 2.2)) ** 2) * 12.0) * np.exp(-((u - 0.5) / 0.32) ** 2) * ((v > 0.08) & (v < 0.30))
+    r *= (1.0 - 0.48 * wr); g *= (1.0 - 0.56 * wr); b *= (1.0 - 0.52 * wr)
+    # Pale bone-tension highlights on gaunt cheekbones & nasal ridge
+    cheek_hi = np.exp(-((np.abs(u - 0.5) - 0.29) / 0.09) ** 2) * np.exp(-((v - 0.61) / 0.075) ** 2)
+    r += cheek_hi * 62.0; g += cheek_hi * 18.0; b += cheek_hi * 15.0
+    # Deep hollowed black-bruised sockets + realistic glistening blood tears!
+    for ex, ey in ((0.28, 0.40), (0.72, 0.39)):
+        d = np.hypot((u - ex) / 0.21, (v - ey) / 0.20)
+        sock = np.clip(1.0 - d, 0.0, 1.0); sock = sock * sock * (3.0 - 2.0 * sock)
+        r *= (1.0 - 0.97 * sock); g *= (1.0 - 0.98 * sock); b *= (1.0 - 0.96 * sock)
+        for tx_o in (-0.06, -0.01, 0.05, 0.09):
+            td = np.abs(u - (ex + tx_o + (n2 - 0.5) * 0.025))
+            drip = np.clip(1.0 - td / 0.014, 0.0, 1.0) * ((v > ey + 0.07) & (v < 0.93)) * np.clip(1.0 - (v - ey) * 0.65, 0.0, 1.0)
+            r = r * (1.0 - drip * 0.65) + (18.0 + wet * 42.0) * drip
+            g *= (1.0 - drip * 0.92); b *= (1.0 - drip * 0.90)
+    # Pores/micro-grit & deep mouth shadow
+    m_sock = np.clip(1.0 - np.hypot((u - 0.5) / 0.36, (v - 0.89) / 0.24), 0.0, 1.0)
+    r *= (1.0 - 0.95 * m_sock); g *= (1.0 - 0.96 * m_sock); b *= (1.0 - 0.96 * m_sock)
+    grit = 0.90 + 0.16 * n3
+    put_tile(0, 0, r * grit, g * grit, b * grit)
 
-                        # Dramatic VHS/oval vignette darkening edges heavily toward pitch black!
-                        oval = math.hypot((u - 0.5) / 0.46, (v - 0.50) / 0.52)
-                        vig = max(0.0, 1.0 - max(0.0, oval - 0.42) * 1.45)
-                        r *= (0.14 + 0.86 * vig); g *= (0.10 + 0.90 * vig); b *= (0.10 + 0.90 * vig)
+    # (1,0) crimson_face: wet glistening raw flayed skull flesh & branching capillaries
+    n = fbm(gx, gy, 23); n2 = fbm(gx * 2.1, gy * 1.4, 47); n3 = vnoise(gx, gy, 2.5, 83)
+    vein = np.abs(np.sin(gx * 0.10 + n * 7.2) * np.cos(gy * 0.09 - n2 * 6.0))
+    cap = np.clip(1.0 - vein * 4.8, 0.0, 1.0)
+    fascia = np.clip((n2 - 0.68) * 5.0, 0.0, 1.0)
+    wet = np.clip((fbm(gx * 0.7, gy * 1.5, 91) - 0.56) * 3.2, 0.0, 1.0)
+    r = (44.0 + n * 74.0 - cap * 28.0 + fascia * 52.0 + wet * 38.0) * (0.88 + 0.20 * n3)
+    g = (5.0 + n * 10.0 - cap * 4.0 + fascia * 22.0 + wet * 10.0) * (0.88 + 0.20 * n3)
+    b = (6.0 + n * 11.0 - cap * 3.0 + fascia * 20.0 + wet * 12.0) * (0.88 + 0.20 * n3)
+    put_tile(1, 0, r, g, b)
 
-                        # Subtle scanline analog-horror grit texture like the reference photo
-                        scan = 0.88 + 0.12 * math.sin(ly * 2.2)
-                        r *= scan; g *= scan; b *= scan
+    # (2,0) socket_dark: bruised necrotic black-purple-crimson orbital hollow
+    n = fbm(gx, gy, 37); n2 = vnoise(gx, gy, 4.0, 61)
+    put_tile(2, 0, 14.0 + n * 24.0 + n2 * 6.0, 2.0 + n * 4.0, 5.0 + n * 7.0)
 
-                        # Pale bone-stretched highlight ONLY on gaunt forehead & sharp cheekbones
-                        fh_hi = math.exp(-((u - 0.5) / 0.24) ** 2) * math.exp(-((v - 0.16) / 0.10) ** 2)
-                        r += fh_hi * 44; g += fh_hi * 12; b += fh_hi * 11
-                        cheek_hi = math.exp(-((abs(u - 0.5) - 0.30) / 0.10) ** 2) * math.exp(-((v - 0.62) / 0.08) ** 2)
-                        r += cheek_hi * 52; g += cheek_hi * 15; b += cheek_hi * 12
+    # (3,0) eyeball_sclera: PHOTOREALISTIC wet bloodshot staring human eyeball + glossy corneal glint!
+    # Preserves EXACT iconic pale staring wide eye + dark pupil!
+    n = fbm(gx, gy, 53); n2 = fbm(gx * 2.5, gy * 2.5, 79)
+    dx = (u - 0.5) * 2.0; dy = (v - 0.5) * 2.0
+    rad = np.hypot(dx, dy)
+    ang = np.arctan2(dy, dx)
+    # Branching bloodshot capillaries crawling radially from outer sclera edge!
+    v1 = np.abs(np.sin(ang * 14.0 + n * 5.8 + rad * 3.0))
+    v2 = np.abs(np.sin(ang * 23.0 - n2 * 6.4 + rad * 5.2))
+    cap = (np.clip(1.0 - v1 * 7.0, 0.0, 1.0) * 0.8 + np.clip(1.0 - v2 * 9.0, 0.0, 1.0) * 0.6)
+    blood_reach = np.clip((rad - 0.34) / 0.58, 0.0, 1.0) ** 1.15
+    blood = np.clip(cap * blood_reach * 1.45, 0.0, 1.0)
+    # Natural eyelid ambient occlusion darkening top/outer corners softly
+    lid_ao = np.clip((rad - 0.55) / 0.38, 0.0, 1.0) ** 1.55
+    top_ao = np.clip((-dy - 0.28) / 0.65, 0.0, 1.0) * 0.45
+    sclera = (232.0 - n * 22.0) * (1.0 - 0.78 * lid_ao) * (1.0 - top_ao)
+    r = sclera + blood * 55.0
+    g = sclera * 0.94 - blood * 145.0
+    b = sclera * 0.88 - blood * 148.0
+    # Bruised dark iris limbal ring + deep abyssal pupil (slightly asymmetric eerie stare!)
+    iris_d = np.hypot(dx + 0.04, dy - 0.02)
+    limbal = (iris_d >= 0.27) & (iris_d < 0.35)
+    r = np.where(limbal, 48.0 + n * 22.0, r)
+    g = np.where(limbal, 14.0 + n * 8.0, g)
+    b = np.where(limbal, 14.0 + n * 8.0, b)
+    pupil = iris_d < 0.27
+    r = np.where(pupil, 2.0, r); g = np.where(pupil, 1.0, g); b = np.where(pupil, 3.0, b)
+    # Crisp wet glassy corneal specular pinpoint highlight (makes eyes look ALIVE & terrifying!)
+    glint1 = np.exp(-((dx + 0.14) ** 2 + (dy + 0.14) ** 2) / 0.0028)
+    glint2 = np.exp(-((dx - 0.10) ** 2 + (dy - 0.10) ** 2) / 0.0009) * 0.55
+    glint = np.clip(glint1 + glint2, 0.0, 1.0) * (rad < 0.86)
+    r = r * (1.0 - glint) + 250.0 * glint
+    g = g * (1.0 - glint) + 248.0 * glint
+    b = b * (1.0 - glint) + 244.0 * glint
+    # Pitch-black outer crater blend
+    outside = rad > 0.92
+    r = np.where(outside, 2.0, r); g = np.where(outside, 1.0, g); b = np.where(outside, 2.0, b)
+    put_tile(3, 0, r, g, b)
 
-                        # ENORMOUS deeply blackened hollow eye-socket voids + weeping blood tears
-                        for ex, ey, rx, ry in ((0.28, 0.40, 0.21, 0.20), (0.72, 0.39, 0.21, 0.20)):
-                            d = math.hypot((u - ex) / rx, (v - ey) / ry)
-                            sock = max(0.0, 1.0 - d)
-                            sock = sock * sock * (3.0 - 2.0 * sock)
-                            r *= (1.0 - 0.97 * sock); g *= (1.0 - 0.98 * sock); b *= (1.0 - 0.98 * sock)
-                            for tx_o in (-0.05, 0.02, 0.07):
-                                if v > ey + 0.08 and v < 0.90:
-                                    wob = (n2 - 0.5) * 0.022
-                                    td = abs(u - (ex + tx_o + wob))
-                                    if td < 0.015:
-                                        drip = (1.0 - td / 0.015) * (1.0 - (v - ey) * 0.7)
-                                        r = r * (1.0 - drip * 0.72) + 18 * drip
-                                        g *= (1.0 - drip * 0.92); b *= (1.0 - drip * 0.92)
+    # (0,1) void_black
+    put_tile(0, 1, np.full_like(u, 2.0), np.full_like(u, 1.0), np.full_like(u, 2.0))
 
-                        # Sunken hollow nose shadow & deep wide grinning mouth abyss
-                        mouth_d = math.hypot((u - 0.5) / 0.34, (v - 0.88) / 0.22)
-                        m_sock = max(0.0, 1.0 - mouth_d)
-                        r *= (1.0 - 0.95 * m_sock); g *= (1.0 - 0.96 * m_sock); b *= (1.0 - 0.96 * m_sock)
-                        set_px(x, y, r, g, b)
+    # (1,1) exposed_bone: realistic cracked porous decayed marrow ivory + dried blood stains
+    n = fbm(gx, gy, 67); n2 = vnoise(gx, gy, 2.2, 103); n3 = fbm(gx * 0.6, gy * 2.2, 113)
+    crack = np.clip(1.0 - np.abs(np.sin(gx * 0.06 + n * 8.0) - np.cos(gy * 0.08 - n * 6.0)) * 9.0, 0.0, 1.0) * 0.55
+    stain = np.clip((0.40 - n) * 2.5, 0.0, 1.0)
+    end_ao = np.clip((np.abs(u - 0.5) - 0.30) * 2.2, 0.0, 1.0) * 0.35
+    base = (158.0 + n * 42.0 - n2 * 18.0 + (n3 - 0.5) * 20.0) * (1.0 - end_ao) * (1.0 - crack * 0.65)
+    put_tile(1, 1, base - stain * 58.0, base * 0.87 - stain * 98.0, base * 0.74 - stain * 92.0)
 
-                    elif (tx, ty) == (1, 0):  # crimson_face: dark raw clotted flayed skull skin
-                        r = 52 + n * 78 - capillary * 24
-                        g = 6 + n * 13 - capillary * 4
-                        b = 6 + n * 11 - capillary * 4
-                        set_px(x, y, r, g, b)
+    # (2,1) body_flesh: realistic livor-mortis bruised corpse flesh + pale raised tendons + clotted veins!
+    n = fbm(gx, gy, 97); n2 = fbm(gx * 2.4, gy * 0.45, 131); n3 = vnoise(gx, gy, 3.0, 151)
+    tendon = np.clip((np.sin(u * 46.0 + n * 2.6) - 0.45) * 2.4, 0.0, 1.0)
+    bruise = np.clip((n - 0.52) * 3.0, 0.0, 1.0)
+    joint_ao = np.clip((np.abs(v - 0.5) - 0.32) * 2.8, 0.0, 1.0)
+    r = (58.0 + n * 48.0 + tendon * 24.0 - bruise * 18.0 - joint_ao * 18.0) * (0.86 + 0.24 * n3)
+    g = (31.0 + n * 24.0 + tendon * 12.0 - bruise * 14.0 - joint_ao * 12.0) * (0.86 + 0.24 * n3)
+    b = (33.0 + n * 22.0 + tendon * 10.0 + bruise * 4.0  - joint_ao * 10.0) * (0.86 + 0.24 * n3)
+    put_tile(2, 1, r, g, b)
 
-                    elif (tx, ty) == (2, 0):  # socket_dark: blackened bruised eye hollow
-                        r = 14 + n * 20
-                        g = 2 + n * 4
-                        b = 2 + n * 4
-                        set_px(x, y, r, g, b)
+    # (3,1) rotting_core: dark wet arterial torn visceral tissue
+    n = fbm(gx, gy, 163); n2 = fbm(gx * 2.0, gy * 2.0, 179)
+    wet = np.clip((n2 - 0.62) * 3.6, 0.0, 1.0)
+    clot = np.clip((0.38 - n) * 3.2, 0.0, 1.0)
+    put_tile(3, 1, 56.0 + n * 46.0 - clot * 32.0 + wet * 48.0, 5.0 + n * 9.0 + wet * 10.0, 6.0 + n * 9.0 + wet * 12.0)
 
-                    elif (tx, ty) == (3, 0):  # eyeball_sclera: piercing haunted analog-horror eye inside deep black crater!
-                        dx, dy = (u - 0.5) * 2.0, (v - 0.5) * 2.0
-                        rad = math.hypot(dx, dy)
-                        if rad > 0.92:
-                            set_px(x, y, 2, 1, 2)
-                        else:
-                            rim = max(0.0, (rad - 0.58) / 0.34)
-                            iris_d = math.hypot(dx + 0.05, dy - 0.02)
-                            if iris_d < 0.28:
-                                set_px(x, y, 2, 1, 2)
-                            elif iris_d < 0.35:
-                                set_px(x, y, 72, 16, 16)
-                            else:
-                                # High-contrast eerie cold bone-white sclera fading softly into black socket!
-                                base = (242 - n * 18) * (1.0 - 0.85 * (rim ** 1.5))
-                                vein_tint = capillary * rim * 32.0
-                                set_px(x, y, base + vein_tint * 0.5, base * 0.96 - vein_tint, base * 0.92 - vein_tint)
+    # (0,2) bloody_claws: obsidian keratin fading into glossy crusted wet blood tips
+    n = fbm(gx, gy, 191); tip = np.clip((v - 0.30) / 0.70, 0.0, 1.0)
+    gloss = np.clip(np.sin(u * 20.0 + n * 3.0) * 0.5 + 0.5, 0.0, 1.0) * tip
+    put_tile(0, 2, 24.0 + n * 16.0 + tip * 92.0 + gloss * 42.0, 8.0 + n * 7.0 - tip * 5.0 + gloss * 8.0, 9.0 + n * 7.0 - tip * 5.0 + gloss * 8.0)
 
-                    elif (tx, ty) == (0, 1):  # void_black
-                        set_px(x, y, 2, 1, 2)
+    # (1,2) stained_teeth: bloody gumline -> translucent yellowed enamel -> razor ivory tip
+    n = fbm(gx, gy, 211); crack = np.clip(1.0 - np.abs(np.sin(u * 38.0 + n * 2.0)) * 9.0, 0.0, 1.0) * 0.3
+    r = (118.0 + v * 98.0 - n * 22.0) * (1.0 - crack)
+    g = (32.0 + (v ** 0.78) * 168.0 - n * 28.0) * (1.0 - crack)
+    b = (26.0 + (v ** 0.85) * 140.0 - n * 24.0) * (1.0 - crack)
+    put_tile(1, 2, r, g, b)
 
-                    elif (tx, ty) == (1, 1):  # exposed_bone: decayed blood-stained skeletal ribs
-                        stain = max(0.0, (0.42 - n) * 2.2)
-                        r = 152 + n * 38 - stain * 76
-                        g = 132 + n * 32 - stain * 102
-                        b = 114 + n * 28 - stain * 94
-                        set_px(x, y, r, g, b)
+    # (2,2) jaw_front: stretched torn crimson chin skin + glistening blood drip streaks
+    n = fbm(gx, gy, 227); n2 = vnoise(gx, gy, 5.0, 241)
+    drip = np.clip(1.0 - np.abs(np.sin(u * 24.0 + n * 3.4)) * 2.8, 0.0, 1.0) * (1.0 - v * 0.55)
+    wet = np.clip((n2 - 0.65) * 4.0, 0.0, 1.0) * drip
+    put_tile(2, 2, 42.0 + n * 64.0 - drip * 22.0 + wet * 48.0, 4.0 + n * 9.0 - drip * 4.0 + wet * 8.0, 5.0 + n * 8.0 - drip * 4.0 + wet * 10.0)
 
-                    elif (tx, ty) == (2, 1):  # body_flesh: dark corpse-ash & dried crimson striated limbs
-                        streak = smooth_noise(lx * 1.8, ly * 0.45, 11.0, 99)
-                        r = 58 + n * 48 + (0.5 - streak) * 20 - capillary * 14
-                        g = 34 + n * 30 - (0.5 - streak) * 10
-                        b = 32 + n * 26 - (0.5 - streak) * 10
-                        set_px(x, y, r, g, b)
+    # (3,2) cheek_sinew: shredded wet crimson muscle fibers + pale fascia
+    n = fbm(gx, gy, 251); strand = np.abs(np.sin(u * 36.0 + n * 2.2))
+    gloss = np.clip((strand - 0.78) * 5.0, 0.0, 1.0)
+    put_tile(3, 2, 38.0 + strand * 84.0 + n * 20.0 + gloss * 45.0, 4.0 + strand * 12.0 + gloss * 18.0, 4.0 + strand * 10.0 + gloss * 16.0)
 
-                    elif (tx, ty) == (3, 1):  # rotting_core
-                        r = 56 + n * 44 - capillary * 18
-                        g = 5 + n * 9
-                        b = 5 + n * 9
-                        set_px(x, y, r, g, b)
-
-                    elif (tx, ty) == (0, 2):  # bloody_claws
-                        tip = max(0.0, (v - 0.35) / 0.65)
-                        r = 28 + n * 18 + tip * 88
-                        g = 10 + n * 8 - tip * 7
-                        b = 10 + n * 8 - tip * 7
-                        set_px(x, y, r, g, b)
-
-                    elif (tx, ty) == (1, 2):  # stained_teeth: dark-bloody root fading to yellow-ivory tip!
-                        r = 128 + v * 72 - n * 28
-                        g = 46 + v * 124 - n * 32
-                        b = 34 + v * 98 - n * 28
-                        set_px(x, y, r, g, b)
-
-                    elif (tx, ty) == (2, 2):  # jaw_front: streaked blood dripping from gaping grin!
-                        drip = max(0.0, 1.0 - abs(math.sin(u * 19.0 + n * 2.5)) * 2.4) * (1.0 - v * 0.65)
-                        r = 46 + n * 62 - drip * 22
-                        g = 5 + n * 10 - drip * 5
-                        b = 5 + n * 8 - drip * 5
-                        set_px(x, y, r, g, b)
-
-                    else:  # cheek_sinew: torn wet stretched arterial muscle strands
-                        strand = abs(math.sin(u * 26.0 + n * 1.4))
-                        r = 44 + strand * 78 + n * 22
-                        g = 4 + strand * 12
-                        b = 4 + strand * 10
-                        set_px(x, y, r, g, b)
-
-    write_png_rgba(out_path, W, H, buf)
+    write_png_rgba(out_path, W, H, atlas.tobytes())
 
 # ============================================================
 # 2. FIRST-PERSON VHS OVERLAY & CURSED BOOK ICON
@@ -483,10 +491,14 @@ def build_stalker_geo():
                 ch_cubes.append(cube(side * wx * 0.52, rib_z * S - 0.9, zf, wx * 0.95, 0.72, 0.82, "exposed_bone", rot=[0, side * 16, 0]))
             else:
                 ch_cubes.append(cube(side * wx * 0.72, rib_z * S - 1.0, zf + 0.4, wx * 0.48, 0.68, 0.75, "exposed_bone", rot=[0, side * 26, -14]))
+    # Subtle realistic projecting shoulder blades (scapulae) on back + torn visceral tendon strands
     for side in (-1, 1):
         ch_cubes.append(cube(side * 4.2, 4.50 * S, -1.6, 7.6, 1.05, 1.15, "exposed_bone", rot=[0, side * 14, -side * 7]))
         ch_cubes += rounded_cube(side * 7.8, 4.40 * S, 0.0, 3.2, 3.4, 3.1, "body_flesh", axis="y")
-        ch_cubes.append(cube(side * 3.8, 4.26 * S, 3.4, 2.6, 4.8, 1.0, "body_flesh", rot=[0, -side * 14, 0]))
+        ch_cubes.append(cube(side * 3.8, 4.26 * S, 3.35, 2.6, 4.8, 1.0, "body_flesh", rot=[0, -side * 14, 0]))
+        ch_cubes.append(cube(side * 4.35, 4.28 * S, 4.10, 2.15, 4.15, 0.56, "exposed_bone", rot=[4, -side * 14, side * 9]))
+        # Wet torn fascia/tendon filaments bridging inner ribcage to sternum
+        ch_cubes.append(cube(side * 2.1, 4.10 * S, -3.15, 0.22, 6.2, 0.24, "cheek_sinew", rot=[6, 0, side * 14]))
     bones.append({"name": "chest", "parent": "spine_02", "pivot": pt(0, 0.15, 3.82), "cubes": ch_cubes})
 
     neck_cubes = []
@@ -514,8 +526,8 @@ def build_stalker_geo():
         cube( 1.65, 84.30, -4.75, 1.65, 0.78, 0.90, "crimson_face", rot=[10, -14, -10]),
         cube( 0.00, 84.08, -4.95, 1.15, 0.72, 0.72, "socket_dark"),
         # Smooth sloped gaunt cheekbones tucked flush against temples (NO boxy side blocks!)
-        cube(-2.30, 80.95, -4.35, 1.05, 1.15, 2.0, "crimson_face", rot=[0, 26, -12]),
-        cube( 2.30, 80.95, -4.35, 1.05, 1.15, 2.0, "crimson_face", rot=[0, -26, 12]),
+        cube(-2.02, 80.95, -4.22, 0.90, 1.10, 1.85, "crimson_face", rot=[0, 26, -12]),
+        cube( 2.02, 80.95, -4.22, 0.90, 1.10, 1.85, "crimson_face", rot=[0, -26, 12]),
         cube(-2.05, 79.35, -3.75, 1.05, 2.2, 1.65, "socket_dark", rot=[0, 14, 0]),
         cube( 2.05, 79.35, -3.75, 1.05, 2.2, 1.65, "socket_dark", rot=[0, -14, 0]),
         # Deep hollow black orbital backing
@@ -538,10 +550,12 @@ def build_stalker_geo():
     # Exact same staring pale eyes + dark void pupils — ONLY ROUNDED (octagonal orbs inside craters!)
     head_cubes += round_eyeball(-1.36, 82.42, -5.58, 1.66, 0.56)
     head_cubes += round_eyeball( 1.36, 82.50, -5.58, 1.58, 0.56)
-    # Dark outer upper/lower orbital hood rims framing rounded orbs
+    # Dark outer upper/lower orbital hood rims + bruised lower eyebags framing rounded orbs
     head_cubes += [
         cube(-1.36, 83.48, -5.46, 2.15, 0.34, 0.46, "socket_dark", rot=[0, 0, 10]),
         cube( 1.36, 83.56, -5.46, 2.15, 0.34, 0.46, "socket_dark", rot=[0, 0, -10]),
+        cube(-1.36, 81.40, -5.48, 2.02, 0.28, 0.42, "socket_dark", rot=[0, 0, -7]),
+        cube( 1.36, 81.50, -5.48, 2.02, 0.28, 0.42, "socket_dark", rot=[0, 0,  7]),
     ]
     # Razor-sharp two-stage tapered needle fangs (alternating long canines & wicked inner spikes!)
     for fx, fy, fz, flen, rw, rz in (
@@ -562,8 +576,13 @@ def build_stalker_geo():
         cube( 1.26, 75.8, -5.00, 0.76, 2.8, 1.05, "jaw_front", rot=[-14, -16, -24]),
         cube( 0.00, 74.60, -5.42, 2.00, 1.12, 1.15, "jaw_front"),
         cube( 0.00, 74.60, -5.42, 1.58, 0.95, 1.02, "jaw_front", rot=[0, 0, 45]),
+        # Wet torn arterial crimson sinew strings stretching across mouth corners + tiny blood drips under chin
         cube(-1.72, 77.7, -4.72, 0.20, 4.0, 0.22, "cheek_sinew", rot=[-4, 0, 6]),
+        cube(-1.44, 77.5, -4.80, 0.14, 3.6, 0.16, "cheek_sinew", rot=[-6, 0, 12]),
         cube( 1.72, 77.7, -4.72, 0.20, 4.0, 0.22, "cheek_sinew", rot=[-4, 0, -6]),
+        cube( 1.44, 77.5, -4.80, 0.14, 3.6, 0.16, "cheek_sinew", rot=[-6, 0, -12]),
+        cube(-0.55, 73.75, -5.55, 0.14, 0.95, 0.14, "bloody_claws"),
+        cube( 0.38, 73.58, -5.60, 0.12, 1.32, 0.12, "bloody_claws"),
         cube( 0.00, 75.7, -3.35, 2.8, 2.2, 2.2, "void_black"),
     ]
     for fx, fy, fz, flen, rw, rz in (
@@ -650,8 +669,8 @@ def build_stalker_geo():
             {
                 "description": {
                     "identifier": "geometry.hollow_stalker",
-                    "texture_width": 512,
-                    "texture_height": 512,
+                    "texture_width": 1024,
+                    "texture_height": 1024,
                     "visible_bounds_width": 7,
                     "visible_bounds_height": 7,
                     "visible_bounds_offset": [0, 3.0, 0],
@@ -688,7 +707,7 @@ def build_chest_hand_geo():
         "minecraft:geometry": [{
             "description": {
                 "identifier": "geometry.chest_hand",
-                "texture_width": 512, "texture_height": 512,
+                "texture_width": 1024, "texture_height": 1024,
                 "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.2, 0],
             },
             "bones": bones,
@@ -1447,18 +1466,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.1 [Behavior]",
-            "description": "[v2.3.1] Одноразовая книга (п.12), звук скримера (п.13), фикс зависающего скримера, редкие появления, прятки в кровати, 34 анимации, фикс четверенек.",
+            "name": "Crimson Stalker v2.3.2 [Behavior]",
+            "description": "[v2.3.2] Реализм 1024px (кожа, вены, мокрые глаза, кости, кровь), гуще туман, одноразовая книга (п.12), звук скримера (п.13), 34 анимации.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 1],
+            "version": [2, 3, 2],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 1]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 1], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 2]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 2], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 1]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 2]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1466,13 +1485,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.1 [Resources]",
-            "description": "[v2.3.1] 512px атлас, круглые глаза/тело, острые клыки, 34 анимации, фикс скримера, ТОЛЬКО твои 9 звуков (папки 9/10/11/12/13), VHS и туман.",
+            "name": "Crimson Stalker v2.3.2 [Resources]",
+            "description": "[v2.3.2] 1024px реалистичный атлас (вены, кровь, кость, мокрые глаза с бликом), лопатки/сухожилия, гуще туман, 34 анимации, 9 твоих звуков.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 1],
+            "version": [2, 3, 2],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 1]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 2]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
@@ -1582,9 +1601,9 @@ def build_packs():
         "minecraft:fog_settings": {
             "description": {"identifier": "hollowstalker:horror_fog"},
             "distance": {
-                "air": {"fog_start": 9.0, "fog_end": 44.0, "fog_color": "#5C6468", "render_distance_type": "fixed"},
-                "weather": {"fog_start": 6.0, "fog_end": 30.0, "fog_color": "#454C50", "render_distance_type": "fixed"},
-                "water": {"fog_start": 2.0, "fog_end": 14.0, "fog_color": "#142428", "render_distance_type": "fixed"},
+                "air": {"fog_start": 6.5, "fog_end": 34.0, "fog_color": "#50585C", "render_distance_type": "fixed"},
+                "weather": {"fog_start": 4.5, "fog_end": 24.0, "fog_color": "#3C4246", "render_distance_type": "fixed"},
+                "water": {"fog_start": 1.5, "fog_end": 11.5, "fog_color": "#101E22", "render_distance_type": "fixed"},
             },
         },
     })
