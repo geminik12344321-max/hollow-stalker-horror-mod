@@ -1447,18 +1447,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2 [Behavior]",
-            "description": "3D-монстр (~5.4 м), 34 анимации, исправленный бег на четвереньках, разрушенный дом с 1 сундуком, VHS, скример, расчленение, вода, окна, двери.",
+            "name": "Crimson Stalker v2.3.1 [Behavior]",
+            "description": "[v2.3.1] Одноразовая книга (п.12), звук скримера (п.13), фикс зависающего скримера, редкие появления, прятки в кровати, 34 анимации, фикс четверенек.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 0],
+            "version": [2, 3, 1],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 0]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 0], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 1]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 1], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 0]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 1]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1466,13 +1466,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2 [Resources]",
-            "description": "Жуткое 3D красное лицо (512px атлас), 34 приземлённые анимации, старые текстуры, густой туман, ТОЛЬКО твои звуки (папки 9/10/11/12) и VHS.",
+            "name": "Crimson Stalker v2.3.1 [Resources]",
+            "description": "[v2.3.1] 512px атлас, круглые глаза/тело, острые клыки, 34 анимации, фикс скримера, ТОЛЬКО твои 9 звуков (папки 9/10/11/12/13), VHS и туман.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 0],
+            "version": [2, 3, 1],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 0]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 1]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))

@@ -1,11 +1,11 @@
-# Crimson Stalker v2.3 — Хоррор-мод для Minecraft Bedrock (телефон)
+# Crimson Stalker v2.3.1 — Хоррор-мод для Minecraft Bedrock (телефон)
 
 ![Crimson Stalker v2](docs/assets/icon.jpg)
 
 [![Скачать .mcaddon](https://img.shields.io/badge/Скачать-CrimsonStalker_v2.mcaddon-b8121c?style=for-the-badge)](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2.mcaddon)
 [![Страница загрузки](https://img.shields.io/badge/Страница_для_телефона-GitHub_Pages-222222?style=for-the-badge)](https://geminik12344321-max.github.io/hollow-stalker-horror-mod/)
 
-Страшный хоррор-мод **Crimson Stalker v2.3.0** (новые название и UUID — **не конфликтует** со старыми/сломанными сборками и не выдаёт ошибку дубликата!) для **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
+Страшный хоррор-мод **Crimson Stalker v2.3.1** (версия указана прямо в названии и описании внутри Minecraft!) для **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
 Откройте [страницу загрузки](https://geminik12344321-max.github.io/hollow-stalker-horror-mod/) на телефоне и нажмите **«Скачать и добавить в Minecraft»**.
 
 ---
@@ -14,7 +14,7 @@
 
 - **Android:** скачайте [`CrimsonStalker_v2.mcaddon`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2.mcaddon) → нажмите на файл → выберите **«Открыть в Minecraft»**.
 - **iOS:** сохраните `.mcaddon` в приложение «Файлы» → нажмите на файл → **Поделиться → Minecraft**.
-- **Настройки мира:** активируйте оба пакета — **Crimson Stalker v2 [Behavior]** и **Crimson Stalker v2 [Resources]**. Если стояла старая версия — отключите её. Экспериментальные переключатели **не требуются** (`@minecraft/server 1.15.0` — стабильное API).
+- **Настройки мира:** активируйте оба пакета — **Crimson Stalker v2.3.1 [Behavior]** и **Crimson Stalker v2.3.1 [Resources]**. Если стояла старая версия — отключите её. Экспериментальные переключатели **не требуются** (`@minecraft/server 1.15.0` — стабильное API).
 - **Важно:** поднимите громкость **«Музыка»** в настройках игры выше `0%`, чтобы играли эмбиент, треки приближения и событие книги.
 - **Читы:** нужны только для тестовых команд `/scriptevent`.
 
@@ -22,7 +22,7 @@
 
 ---
 
-## Что внутри (v2.3.0)
+## Что внутри (v2.3.1)
 
 - **Округлённый 3D-монстр (~5.4 м, 3 игрока в высоту)** с 512px атласом, более жутким багровым черепом, **скруглёнными вытаращенными глазами**, **двумя рядами острых конических клыков**, скруглёнными 8-гранными конечностями и **34 анимациями** (36 состояний).
 - **8 новых страшных анимаций:** `head_twitch_crack`, `ground_drag_crawl`, `spider_crouch_stalk`, `sky_reach_beckon`, `door_frame_slump`, `frenzy_lunge`, `chest_rip_scream`, `jerky_stutter_walk`.
@@ -63,5 +63,5 @@
 
 ## English Summary
 
-**Crimson Stalker v2.3.0** horror addon for **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
+**Crimson Stalker v2.3.1** horror addon for **Minecraft Bedrock Edition 1.21.40+** (Android, iOS, Windows).  
 Download [`CrimsonStalker_v2.mcaddon`](https://github.com/geminik12344321-max/hollow-stalker-horror-mod/releases/latest/download/CrimsonStalker_v2.mcaddon) or open the [mobile download page](https://geminik12344321-max.github.io/hollow-stalker-horror-mod/) to import directly into Minecraft. Activate both BP & RP packs (no experimental toggles needed) and keep Music volume above 0%.
