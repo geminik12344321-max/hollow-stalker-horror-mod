@@ -73,6 +73,8 @@ TILE_UV = {
     "stained_teeth":  (260, 516, 248, 248),  # (1,2) bloody root -> decayed yellow-ivory razor tip
     "jaw_front":      (516, 516, 248, 248),  # (2,2) stretched torn chin skin + dripping blood
     "cheek_sinew":    (772, 516, 248, 248),  # (3,2) shredded wet muscle fibers & pale fascia
+    "dark_flesh":     (4,   772, 248, 248),  # (0,3) deep bruised maroon inner muscle / waist / hollows
+    "pale_tendon":    (260, 772, 248, 248),  # (1,3) taut glistening pinkish-ivory tendons & ligaments
 }
 
 def per_face_uv(tile_name, front_tile=None):
@@ -222,14 +224,18 @@ def generate_entity_atlas(out_path):
     base = (158.0 + n * 42.0 - n2 * 18.0 + (n3 - 0.5) * 20.0) * (1.0 - end_ao) * (1.0 - crack * 0.65)
     put_tile(1, 1, base - stain * 58.0, base * 0.87 - stain * 98.0, base * 0.74 - stain * 92.0)
 
-    # (2,1) body_flesh: realistic livor-mortis bruised corpse flesh + pale raised tendons + clotted veins!
-    n = fbm(gx, gy, 97); n2 = fbm(gx * 2.4, gy * 0.45, 131); n3 = vnoise(gx, gy, 3.0, 151)
-    tendon = np.clip((np.sin(u * 46.0 + n * 2.6) - 0.45) * 2.4, 0.0, 1.0)
-    bruise = np.clip((n - 0.52) * 3.0, 0.0, 1.0)
-    joint_ao = np.clip((np.abs(v - 0.5) - 0.32) * 2.8, 0.0, 1.0)
-    r = (58.0 + n * 48.0 + tendon * 24.0 - bruise * 18.0 - joint_ao * 18.0) * (0.86 + 0.24 * n3)
-    g = (31.0 + n * 24.0 + tendon * 12.0 - bruise * 14.0 - joint_ao * 12.0) * (0.86 + 0.24 * n3)
-    b = (33.0 + n * 22.0 + tendon * 10.0 + bruise * 4.0  - joint_ao * 10.0) * (0.86 + 0.24 * n3)
+    # (2,1) body_flesh: realistic livor-mortis organic flayed muscle (softer organic bundles, no corduroy stripes!)
+    n = fbm(gx, gy, 97); n2 = fbm(gx * 1.6, gy * 0.48, 131); n3 = vnoise(gx, gy, 3.4, 151)
+    bundle = np.sin(u * 18.0 + n * 2.8) * 0.5 + 0.5
+    fiber = np.sin(u * 56.0 + n * 4.2) * 0.5 + 0.5
+    crevice = np.clip((0.22 - bundle) * 2.2, 0.0, 1.0)
+    tendon = np.clip((bundle - 0.84) * 3.0, 0.0, 1.0) * np.clip(n2 * 1.25, 0.0, 1.0)
+    bruise = np.clip((n - 0.52) * 2.6, 0.0, 1.0)
+    wet = np.clip((n2 - 0.66) * 3.8, 0.0, 1.0) * (0.4 + 0.6 * bundle)
+    joint_ao = np.clip((np.abs(v - 0.5) - 0.36) * 1.8, 0.0, 1.0)
+    r = (70.0 + n * 42.0 + bundle * 15.0 + fiber * 6.0 + tendon * 22.0 - bruise * 18.0 - crevice * 15.0 - joint_ao * 12.0 + wet * 32.0) * (0.88 + 0.20 * n3)
+    g = (17.0 + n * 14.0 + bundle * 5.0 + fiber * 2.0 + tendon * 14.0 - bruise * 9.0 - crevice * 6.0 - joint_ao * 5.0 + wet * 9.0) * (0.88 + 0.20 * n3)
+    b = (19.0 + n * 13.0 + bundle * 4.0 + fiber * 2.0 + tendon * 12.0 + bruise * 4.0 - crevice * 6.0 - joint_ao * 4.0 + wet * 10.0) * (0.88 + 0.20 * n3)
     put_tile(2, 1, r, g, b)
 
     # (3,1) rotting_core: dark wet arterial torn visceral tissue
@@ -260,6 +266,17 @@ def generate_entity_atlas(out_path):
     n = fbm(gx, gy, 251); strand = np.abs(np.sin(u * 36.0 + n * 2.2))
     gloss = np.clip((strand - 0.78) * 5.0, 0.0, 1.0)
     put_tile(3, 2, 38.0 + strand * 84.0 + n * 20.0 + gloss * 45.0, 4.0 + strand * 12.0 + gloss * 18.0, 4.0 + strand * 10.0 + gloss * 16.0)
+
+    # (0,3) dark_flesh: deep bruised maroon-necrotic muscle hollows & intercostals for anatomical depth
+    n = fbm(gx, gy, 277); n2 = fbm(gx * 2.2, gy * 0.65, 293)
+    cap = np.clip(1.0 - np.abs(np.sin(gx * 0.05 + n * 5.0)) * 7.0, 0.0, 1.0) * 0.6
+    wet = np.clip((n2 - 0.66) * 3.8, 0.0, 1.0)
+    put_tile(0, 3, 30.0 + n * 34.0 - cap * 16.0 + wet * 26.0, 8.0 + n * 10.0 + wet * 6.0, 11.0 + n * 12.0 + wet * 8.0)
+
+    # (1,3) pale_tendon: taut glistening pinkish-ivory tendons & ligaments over dark fascia
+    n = fbm(gx, gy, 307); ridge = np.sin(u * 20.0 + n * 1.4) * 0.5 + 0.5
+    sheen = np.clip((ridge - 0.65) * 3.2, 0.0, 1.0)
+    put_tile(1, 3, 98.0 + ridge * 58.0 + sheen * 28.0 - n * 22.0, 62.0 + ridge * 46.0 + sheen * 24.0 - n * 18.0, 58.0 + ridge * 42.0 + sheen * 22.0 - n * 16.0)
 
     write_png_rgba(out_path, W, H, atlas.tobytes())
 
@@ -384,58 +401,125 @@ def cube(cx, cy, cz, sx, sy, sz, tile, rot=None, front_tile=None, raw_rot=False)
             c["rotation"] = [round(-rot[0], 2), round(-rot[1], 2), round(rot[2], 2)]
     return c
 
+def _rot_mat_bed(rx_d, ry_d, rz_d):
+    rx, ry, rz = math.radians(-rx_d), math.radians(-ry_d), math.radians(rz_d)
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
+    return (
+        (cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx),
+        (sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx),
+        (-sy,     cy * sx,                cy * cx),
+    )
+
+def _mat_mul3(A, B):
+    return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+def _bedrock_euler_from_mat(R):
+    sy = max(-1.0, min(1.0, -R[2][0]))
+    ry = math.asin(sy)
+    cy = math.cos(ry)
+    if abs(cy) > 1e-5:
+        rx = math.atan2(R[2][1], R[2][2])
+        rz = math.atan2(R[1][0], R[0][0])
+    else:
+        rx = math.atan2(-R[1][2], R[1][1])
+        rz = 0.0
+    return [-math.degrees(rx), -math.degrees(ry), math.degrees(rz)]
+
+def _cross(a, b):
+    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+def _norm(v):
+    l = math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])
+    return (v[0]/l, v[1]/l, v[2]/l) if l > 1e-6 else (0.0, -1.0, 0.0)
+
+def _seg_basis(p0, p1):
+    """Twist-free orthonormal Bedrock matrix where local -Y points along p0->p1."""
+    d = _norm((p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]))
+    ref = (0.0, 0.0, -1.0) if abs(d[2]) < 0.88 else (1.0, 0.0, 0.0)
+    right = _norm(_cross(d, ref))
+    fwd = _norm(_cross(right, d))
+    R = (
+        (right[0], -d[0], -fwd[0]),
+        (right[1], -d[1], -fwd[1]),
+        (right[2], -d[2], -fwd[2]),
+    )
+    return R, right, d, fwd
+
 def rounded_cube(cx, cy, cz, sx, sy, sz, tile, axis="y", rot=None):
     """Add an octagonal chamfered bevel (0° + 45° rotated inner core) keeping exact silhouette."""
     out = [cube(cx, cy, cz, sx, sy, sz, tile, rot=rot)]
     if axis == "y":
-        out.append(cube(cx, cy, cz, sx * 0.88, sy * 0.98, sz * 0.88, tile, rot=[rot[0], rot[1] + 45, rot[2]] if rot else [0, 45, 0]))
+        out.append(cube(cx, cy, cz, sx * 0.88, sy * 0.96, sz * 0.88, tile, rot=[rot[0], rot[1] + 45, rot[2]] if rot else [0, 45, 0]))
     elif axis == "z":
-        out.append(cube(cx, cy, cz, sx * 0.88, sy * 0.88, sz * 0.98, tile, rot=[rot[0], rot[1], rot[2] + 45] if rot else [0, 0, 45]))
+        out.append(cube(cx, cy, cz, sx * 0.88, sy * 0.88, sz * 0.96, tile, rot=[rot[0], rot[1], rot[2] + 45] if rot else [0, 0, 45]))
+    elif axis == "x":
+        out.append(cube(cx, cy, cz, sx * 0.96, sy * 0.88, sz * 0.88, tile, rot=[rot[0] + 45, rot[1], rot[2]] if rot else [45, 0, 0]))
     return out
 
 def joint_cube(p0, p1, w, d, tile, rounded=False):
-    """Build a cube (optionally 8-sided rounded!) spanning flush from exact 3D joint p0 to p1 in Bedrock coords."""
+    """Build a twist-free 3D segment (optionally clean 8-sided cylinder!) flush from p0 to p1."""
     dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
     cx, cy, cz = (p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5
     if length < 1e-4:
         return [cube(cx, cy, cz, w, 1.0, d, tile)] if rounded else cube(cx, cy, cz, w, 1.0, d, tile)
-    ux, uy, uz = dx / length, dy / length, dz / length
-    rx_bed = math.degrees(math.asin(max(-1.0, min(1.0, uz))))
-    rz_bed = math.degrees(math.atan2(ux, -uy))
-    base = cube(cx, cy, cz, w, length + 0.85, d, tile, rot=[rx_bed, 0.0, rz_bed], raw_rot=True)
+    R_base, _, _, _ = _seg_basis(p0, p1)
+    e0 = _bedrock_euler_from_mat(R_base)
+    base = cube(cx, cy, cz, w, length + 0.65, d, tile, rot=e0, raw_rot=True)
     if not rounded:
         return base
-    # Second 45°-axial rotated slightly narrower prism turns square limb into sleek rounded cylinder/octagon!
-    bev = cube(cx, cy, cz, w * 0.90, length + 0.72, d * 0.90, tile, rot=[rx_bed, 45.0, rz_bed], raw_rot=True)
+    e45 = _bedrock_euler_from_mat(_mat_mul3(R_base, _rot_mat_bed(0.0, -45.0, 0.0)))
+    bev = cube(cx, cy, cz, w * 0.89, length + 0.58, d * 0.89, tile, rot=e45, raw_rot=True)
     return [base, bev]
+
+def loft_limb(p0, p1, stations):
+    """Multi-ring tapered organic muscle loft! Twist-free 8-sided cross-sections along p0->p1.
+    stations: list of (t, w, d, fwd_off, tile) where t in [0..1] along p0->p1."""
+    dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+    length = math.sqrt(dx * dx + dy * dy + dz * dz)
+    R_base, _, _, fwd = _seg_basis(p0, p1)
+    e0 = _bedrock_euler_from_mat(R_base)
+    e45 = _bedrock_euler_from_mat(_mat_mul3(R_base, _rot_mat_bed(0.0, -45.0, 0.0)))
+    out = []
+    n = len(stations)
+    for i, (t, w, d, z_off, tile) in enumerate(stations):
+        t_prev = 0.0 if i == 0 else (stations[i - 1][0] + t) * 0.5
+        t_next = 1.0 if i == n - 1 else (t + stations[i + 1][0]) * 0.5
+        span = max(1.4, (t_next - t_prev) * length + 1.05)
+        tm = (t_prev + t_next) * 0.5
+        cx = p0[0] + dx * tm + fwd[0] * z_off
+        cy = p0[1] + dy * tm + fwd[1] * z_off
+        cz = p0[2] + dz * tm + fwd[2] * z_off
+        out.append(cube(cx, cy, cz, w, span, d, tile, rot=e0, raw_rot=True))
+        out.append(cube(cx, cy, cz, w * 0.88, span * 0.94, d * 0.88, tile, rot=e45, raw_rot=True))
+    return out
 
 def needle_fang(fx, fy, fz, flen, root_w, direction_y, rz_deg):
     """Two-stage razor-sharp straight tapered fang (dark bloody root -> needle-thin pale ivory spike!)."""
-    mid_y = fy + direction_y * flen * 0.32
-    tip_y = fy + direction_y * flen * 0.78
-    # Since cube() converts [rx, ry, rz] -> [-rx, -ry, rz], bone/cube Rz(+rz) rotates (0, dir_y, 0) to (-sin*dir_y, cos*dir_y, 0)
-    dx_tip = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.44
-    dx_mid = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.14
+    mid_y = fy + direction_y * flen * 0.30
+    tip_y = fy + direction_y * flen * 0.76
+    dx_tip = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.42
+    dx_mid = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.13
     rx_t = -4 if direction_y < 0 else 4
     return [
-        cube(fx + dx_mid, mid_y, fz, root_w, flen * 0.58, root_w, "stained_teeth", rot=[rx_t, 0, rz_deg]),
+        cube(fx + dx_mid, mid_y, fz, root_w, flen * 0.56, root_w, "stained_teeth", rot=[rx_t, 0, rz_deg]),
         cube(fx + dx_tip, tip_y, fz - 0.02,
-             max(0.075, root_w * 0.44), flen * 0.50, max(0.075, root_w * 0.44), "exposed_bone", rot=[rx_t, 0, rz_deg]),
+             max(0.08, root_w * 0.45), flen * 0.50, max(0.08, root_w * 0.45), "exposed_bone", rot=[rx_t, 0, rz_deg]),
     ]
 
 def round_eyeball(cx, cy, cz, diam, depth):
-    """Exact same pale dead staring eye with black void pupil — ONLY rounded into an octagonal bulging orb!"""
+    """Exact same pale bloodshot staring eye with black void pupil & wet glint — smooth octagonal orb!"""
     return [
-        # Outer dark socket collar framing curved orb
-        cube(cx, cy, cz + depth * 0.24, diam * 1.18, diam * 1.18, depth * 0.8, "void_black"),
-        cube(cx, cy, cz + depth * 0.26, diam * 1.12, diam * 1.12, depth * 0.78, "void_black", rot=[0, 0, 45]),
-        # Layered octagonal rounded eyeball (same eyeball_sclera texture!)
+        cube(cx, cy, cz + depth * 0.24, diam * 1.24, diam * 1.22, depth * 0.85, "void_black"),
+        cube(cx, cy, cz + depth * 0.26, diam * 1.18, diam * 1.16, depth * 0.82, "void_black", rot=[0, 0, 45]),
         cube(cx, cy, cz, diam, diam * 0.96, depth, "eyeball_sclera"),
         cube(cx, cy, cz + 0.03, diam * 0.88, diam * 0.88, depth * 0.92, "eyeball_sclera", rot=[0, 0, 45]),
     ]
 
 def build_stalker_geo():
+    """Organically sculpted, muscular-emaciated 3-player-tall flayed horror predator (ZERO glued sticks!)."""
     S = 16.0
     def pt(bx, by, bz):
         return [round(bx * S, 3), round(bz * S, 3), round(by * S, 3)]
@@ -443,222 +527,295 @@ def build_stalker_geo():
     bones = []
     bones.append({"name": "root", "pivot": [0, 0, 0]})
 
+    # ============================================================
+    # PELVIS: broad sculpted hip girdle, glutes & exposed iliac crest ridges
+    # ============================================================
     pelvis_cubes = []
-    pelvis_cubes += rounded_cube(0.0, 2.86 * S, 0.04 * S, 6.0, 5.6, 3.2, "body_flesh", axis="y")
-    pelvis_cubes += [
-        cube(-3.2, 2.86 * S, -0.02 * S, 2.4, 3.8, 2.6, "body_flesh", rot=[0, 0, -14]),
-        cube( 3.2, 2.86 * S, -0.02 * S, 2.4, 3.8, 2.6, "body_flesh", rot=[0, 0,  14]),
-        cube(-2.9, 2.82 * S, -1.10, 2.3, 1.0, 0.85, "exposed_bone", rot=[0, 12, -16]),
-        cube( 2.9, 2.82 * S, -1.10, 2.3, 1.0, 0.85, "exposed_bone", rot=[0, -12, 16]),
-    ]
-    bones.append({"name": "pelvis", "parent": "root", "pivot": pt(0, 0.04, 2.74), "cubes": pelvis_cubes})
+    pelvis_cubes += rounded_cube(0.0, 45.2, 0.7, 8.8, 6.2, 5.2, "body_flesh", axis="y")
+    pelvis_cubes += rounded_cube(0.0, 42.6, 0.5, 6.8, 3.8, 4.4, "dark_flesh", axis="y")  # solid groin bridge
+    for side in (-1, 1):
+        pelvis_cubes += rounded_cube(side * 4.1, 44.6, 0.2, 4.2, 5.8, 4.8, "body_flesh", axis="y", rot=[0, 0, -side * 12])
+        pelvis_cubes += rounded_cube(side * 2.5, 44.0, 2.3, 3.8, 4.8, 2.8, "body_flesh", axis="y", rot=[8, -side * 10, 0])  # glute mass
+        pelvis_cubes.append(cube(side * 3.8, 46.8, -1.65, 3.4, 1.15, 1.10, "exposed_bone", rot=[6, side * 22, -side * 14]))  # iliac crest
+    bones.append({"name": "pelvis", "parent": "root", "pivot": [0.0, 44.0, 0.4], "cubes": pelvis_cubes})
 
+    # ============================================================
+    # SPINE 01 (ABDOMEN): gaunt sucked-in hourglass belly, obliques & lumbar spine
+    # ============================================================
     s1_cubes = []
-    s1_cubes += rounded_cube(0.0, 3.24 * S, 0.07 * S, 2.8, 7.6, 2.6, "body_flesh", axis="y")
-    s1_cubes += rounded_cube(0.0, 3.22 * S, 0.04 * S, 3.6, 7.0, 2.8, "rotting_core", axis="y")
-    s1_cubes += [
-        cube(-1.7, 3.25 * S, -1.0, 0.85, 6.8, 0.85, "body_flesh"),
-        cube( 1.7, 3.25 * S, -1.0, 0.85, 6.8, 0.85, "body_flesh"),
-    ]
-    for z_m in (2.98, 3.16, 3.34):
-        s1_cubes.append(cube(0.0, z_m * S, 2.35, 0.72, 0.82, 1.75, "exposed_bone", rot=[-18, 0, 0]))
-    bones.append({"name": "spine_01", "parent": "pelvis", "pivot": pt(0, 0.06, 3.04), "cubes": s1_cubes})
+    s1_cubes += rounded_cube(0.0, 51.6, 1.25, 6.6, 7.6, 4.4, "dark_flesh", axis="y")
+    s1_cubes += rounded_cube(0.0, 51.8, 1.85, 5.6, 7.8, 3.8, "body_flesh", axis="y")
+    for side in (-1, 1):
+        s1_cubes += rounded_cube(side * 2.85, 51.8, 0.9, 2.6, 7.8, 4.0, "body_flesh", axis="y", rot=[0, 0, side * 6])  # obliques
+        s1_cubes.append(cube(side * 1.15, 51.6, -1.15, 1.15, 7.2, 0.95, "pale_tendon", rot=[4, side * 6, 0]))  # taut rectus cord
+    for y_m in (48.0, 50.8, 53.6):
+        s1_cubes.append(cube(0.0, y_m, 3.2, 0.95, 1.05, 1.65, "exposed_bone", rot=[-16, 0, 0]))
+    bones.append({"name": "spine_01", "parent": "pelvis", "pivot": [0.0, 48.4, 0.9], "cubes": s1_cubes})
 
+    # ============================================================
+    # SPINE 02 (LOWER RIBCAGE): flaring muscular rib barrel + hugging curved ribs!
+    # ============================================================
     s2_cubes = []
-    s2_cubes += rounded_cube(0.0, 3.63 * S, 0.12 * S, 3.0, 6.8, 2.8, "body_flesh", axis="y")
-    s2_cubes += rounded_cube(0.0, 3.64 * S, 0.05 * S, 5.2, 6.4, 3.6, "rotting_core", axis="y")
-    for z_m in (3.52, 3.70):
-        s2_cubes.append(cube(0.0, z_m * S, 3.1, 0.78, 0.88, 1.9, "exposed_bone", rot=[-16, 0, 0]))
-    for rib_z, wx in ((3.50, 3.9), (3.66, 4.7), (3.78, 5.3)):
+    s2_cubes += rounded_cube(0.0, 58.2, 1.4, 9.2, 7.4, 5.8, "dark_flesh", axis="y")
+    s2_cubes += rounded_cube(0.0, 58.0, 0.6, 7.8, 6.6, 5.0, "rotting_core", axis="y")
+    for side in (-1, 1):
+        s2_cubes += rounded_cube(side * 3.1, 58.2, 2.8, 3.4, 7.8, 2.8, "body_flesh", axis="y", rot=[4, -side * 12, -side * 6])  # erectors/lats
+    for y_m in (56.2, 59.0):
+        s2_cubes.append(cube(0.0, y_m, 4.1, 1.0, 1.1, 1.8, "exposed_bone", rot=[-14, 0, 0]))
+    for rib_y, wx in ((56.0, 4.4), (58.2, 5.1), (60.4, 5.7)):
         for side in (-1, 1):
-            s2_cubes.append(cube(side * wx * 0.55, rib_z * S, 1.9, wx * 0.95, 0.65, 0.75, "exposed_bone", rot=[0, -side * 18, 0]))
-            s2_cubes.append(cube(side * wx, rib_z * S - 0.5, 0.1, 0.80, 0.70, 3.6, "exposed_bone", rot=[8, 0, 0]))
-            s2_cubes.append(cube(side * wx * 0.62, rib_z * S - 1.1, -1.9, wx * 0.68, 0.65, 0.75, "exposed_bone", rot=[0, side * 22, 0]))
-    bones.append({"name": "spine_02", "parent": "spine_01", "pivot": pt(0, 0.09, 3.44), "cubes": s2_cubes})
+            s2_cubes.append(cube(side * wx * 0.56, rib_y + 0.3, 2.75, wx * 0.96, 0.85, 0.95, "exposed_bone", rot=[0, -side * 22, 0]))
+            s2_cubes.append(cube(side * wx * 0.98, rib_y - 0.1, 0.65, 0.95, 0.88, 3.8, "exposed_bone", rot=[8, 0, 0]))
+            s2_cubes.append(cube(side * wx * 0.62, rib_y - 0.7, -1.75, wx * 0.72, 0.82, 0.92, "exposed_bone", rot=[0, side * 24, 0]))
+    bones.append({"name": "spine_02", "parent": "spine_01", "pivot": [0.0, 55.0, 1.4], "cubes": s2_cubes})
 
+    # ============================================================
+    # CHEST (UPPER THORAX): hunched muscular barrel chest, torn pectorals,
+    # curved hugging ribcage, visceral sternum hollow, broad trapezius & scapulae!
+    # ============================================================
     ch_cubes = []
-    ch_cubes += rounded_cube(0.0, 4.18 * S, 0.17 * S, 3.4, 12.6, 3.0, "body_flesh", axis="y")
-    ch_cubes += rounded_cube(0.0, 4.16 * S, 0.01 * S, 7.6, 11.4, 5.0, "rotting_core", axis="y")
-    ch_cubes.append(cube(0.0, 4.16 * S, -3.55, 1.45, 10.6, 0.85, "exposed_bone", rot=[6, 0, 0]))
-    for z_m in (3.88, 4.06, 4.24, 4.42):
-        ch_cubes.append(cube(0.0, z_m * S, 4.0, 0.82, 0.92, 2.1, "exposed_bone", rot=[-14, 0, 0]))
-    for idx, (rib_z, wx, zf) in enumerate(((3.92, 5.8, -3.5), (4.06, 6.3, -3.8), (4.20, 6.5, -4.0), (4.33, 6.1, -3.8), (4.46, 5.2, -3.1))):
+    ch_cubes += rounded_cube(0.0, 66.8, 1.4, 11.4, 12.2, 7.2, "dark_flesh", axis="y")
+    ch_cubes += rounded_cube(0.0, 66.6, 0.0, 8.6, 10.6, 5.8, "rotting_core", axis="y")
+    # Hunched muscular trapezius slope fusing chest seamlessly up into neck
+    ch_cubes += rounded_cube(0.0, 72.1, 1.35, 8.8, 4.6, 5.4, "body_flesh", axis="y", rot=[18, 0, 0])
+    # Sculpted curved bone sternum sitting slightly proud over dark visceral chest hollow
+    ch_cubes.append(cube(0.0, 67.2, -3.55, 1.65, 10.2, 1.05, "exposed_bone", rot=[5, 0, 0]))
+    for y_m in (62.2, 65.2, 68.2, 71.0):
+        ch_cubes.append(cube(0.0, y_m, 4.95, 1.05, 1.15, 2.0, "exposed_bone", rot=[-14, 0, 0]))
+    # 4 pairs of thick curved hugging ribs wrapping tightly into the intercostal flesh
+    for idx, (rib_y, wx, zf) in enumerate(((62.8, 5.85, -2.5), (65.0, 6.25, -2.8), (67.2, 6.45, -3.0), (69.4, 6.05, -2.7))):
         for side in (-1, 1):
             broken = (idx == 0 and side == 1)
-            ch_cubes.append(cube(side * wx * 0.52, rib_z * S + 0.3, 2.2, wx * 1.0, 0.75, 0.85, "exposed_bone", rot=[0, -side * 16, 0]))
-            ch_cubes.append(cube(side * wx, rib_z * S - 0.2, -0.5, 0.85, 0.78, 5.4, "exposed_bone", rot=[10, 0, 0]))
+            ch_cubes.append(cube(side * wx * 0.56, rib_y + 0.35, 3.0, wx * 0.96, 0.92, 1.0, "exposed_bone", rot=[0, -side * 18, 0]))
+            ch_cubes.append(cube(side * wx * 0.98, rib_y - 0.1, 0.25, 1.02, 0.96, 5.2, "exposed_bone", rot=[9, 0, 0]))
             if not broken:
-                ch_cubes.append(cube(side * wx * 0.52, rib_z * S - 0.9, zf, wx * 0.95, 0.72, 0.82, "exposed_bone", rot=[0, side * 16, 0]))
+                ch_cubes.append(cube(side * wx * 0.56, rib_y - 0.65, zf, wx * 0.90, 0.88, 0.96, "exposed_bone", rot=[0, side * 18, 0]))
             else:
-                ch_cubes.append(cube(side * wx * 0.72, rib_z * S - 1.0, zf + 0.4, wx * 0.48, 0.68, 0.75, "exposed_bone", rot=[0, side * 26, -14]))
-    # Subtle realistic projecting shoulder blades (scapulae) on back + torn visceral tendon strands
+                ch_cubes.append(cube(side * wx * 0.72, rib_y - 0.8, zf + 0.45, wx * 0.46, 0.82, 0.88, "exposed_bone", rot=[0, side * 26, -16]))
     for side in (-1, 1):
-        ch_cubes.append(cube(side * 4.2, 4.50 * S, -1.6, 7.6, 1.05, 1.15, "exposed_bone", rot=[0, side * 14, -side * 7]))
-        ch_cubes += rounded_cube(side * 7.8, 4.40 * S, 0.0, 3.2, 3.4, 3.1, "body_flesh", axis="y")
-        ch_cubes.append(cube(side * 3.8, 4.26 * S, 3.35, 2.6, 4.8, 1.0, "body_flesh", rot=[0, -side * 14, 0]))
-        ch_cubes.append(cube(side * 4.35, 4.28 * S, 4.10, 2.15, 4.15, 0.56, "exposed_bone", rot=[4, -side * 14, side * 9]))
-        # Wet torn fascia/tendon filaments bridging inner ribcage to sternum
-        ch_cubes.append(cube(side * 2.1, 4.10 * S, -3.15, 0.22, 6.2, 0.24, "cheek_sinew", rot=[6, 0, side * 14]))
-    bones.append({"name": "chest", "parent": "spine_02", "pivot": pt(0, 0.15, 3.82), "cubes": ch_cubes})
-
-    neck_cubes = []
-    neck_cubes += rounded_cube(0.0, 4.74 * S, -0.02 * S, 2.2, 6.2, 2.3, "body_flesh", axis="y", rot=[22, 0, 0])
-    neck_cubes += [
-        cube(-1.02, 4.72 * S, -1.05, 0.55, 5.6, 0.60, "cheek_sinew", rot=[18, 0, 5]),
-        cube( 1.02, 4.72 * S, -1.05, 0.55, 5.6, 0.60, "cheek_sinew", rot=[18, 0, -5]),
-    ]
-    bones.append({"name": "neck", "parent": "chest", "pivot": pt(0, 0.05, 4.58), "cubes": neck_cubes})
+        # Broad sculpted torn pectoral plate angled snugly around upper ribcage (no floating boxes!)
+        ch_cubes += rounded_cube(side * 3.95, 69.2, -1.95, 5.1, 4.1, 2.5, "body_flesh", axis="y", rot=[14, -side * 22, -side * 14])
+        # Broad sculpted dorsal latissimus muscle sweeping cleanly across back around spine groove
+        ch_cubes += rounded_cube(side * 3.45, 66.4, 2.95, 5.2, 11.2, 3.5, "body_flesh", axis="y", rot=[4, -side * 10, side * 8])
+        # Curved clavicle collarbones tucked flush above pectorals
+        ch_cubes.append(cube(side * 4.5, 72.1, -1.65, 6.8, 1.05, 1.12, "exposed_bone", rot=[4, side * 15, -side * 10]))
+        # Smooth sloped muscular shoulder/deltoid dome (NO square corner ledges!)
+        ch_cubes += rounded_cube(side * 7.6, 70.1, 0.15, 4.4, 4.8, 4.5, "body_flesh", axis="y", rot=[0, 0, -side * 18])
+        # Cleanly seated protruding bony scapulae on hunched back (zero z-clipping!)
+        ch_cubes.append(cube(side * 4.05, 68.4, 4.78, 2.45, 4.7, 0.68, "exposed_bone", rot=[4, -side * 14, side * 10]))
+        # Wet torn fascia/tendon strands bridging pectorals to sternum
+        ch_cubes.append(cube(side * 2.0, 66.6, -3.4, 0.34, 6.4, 0.32, "cheek_sinew", rot=[6, 0, side * 14]))
+        ch_cubes.append(cube(side * 1.45, 65.4, -3.25, 0.28, 4.8, 0.26, "pale_tendon", rot=[4, 0, side * 20]))
+    bones.append({"name": "chest", "parent": "spine_02", "pivot": [0.0, 61.2, 2.2], "cubes": ch_cubes})
 
     # ============================================================
-    # SCARIER ROUNDED 3D CRIMSON SKULL (same iconic design, smoother bevels,
-    # ROUND bulging pale staring eyes in deep dark craters, RAZOR-SHARP tapered needle fangs!)
+    # NECK: thick forward-hunched muscular column + taut tendons & trachea
+    # ============================================================
+    neck_cubes = []
+    neck_cubes += loft_limb((0.0, 72.2, 1.2), (0.0, 78.6, -1.4), [
+        (0.00, 4.2, 4.4, 0.0, "body_flesh"),
+        (0.42, 3.6, 3.9, 0.0, "body_flesh"),
+        (0.82, 3.3, 3.5, 0.0, "dark_flesh"),
+        (1.00, 3.5, 3.7, 0.0, "body_flesh"),
+    ])
+    for side in (-1, 1):
+        neck_cubes.append(joint_cube((side * 1.55, 72.2, -1.1), (side * 1.25, 78.4, -2.5), 0.72, 0.72, "pale_tendon"))
+    neck_cubes.append(joint_cube((0.0, 72.6, -1.2), (0.0, 77.6, -2.8), 1.05, 0.85, "cheek_sinew"))
+    bones.append({"name": "neck", "parent": "chest", "pivot": [0.0, 72.4, 0.9], "cubes": neck_cubes})
+
+    # ============================================================
+    # COHESIVE TERRIFYING FLAYED SKULL (same iconic bloodshot pale staring eyes
+    # + wet corneal glint + gaping abyssal grin + razor needle fangs!)
+    # Smooth ovoid cranium, continuous brow, masseter jaw walls — NO Lego steps or floating twigs!
     # ============================================================
     head_cubes = [
-        # Rounded oval gaunt cranium (beveled 45° corners — NO harsh boxy brick head!)
-        cube(0.0, 82.8, -2.2, 5.1, 5.4, 5.4, "crimson_face", front_tile="face_front"),
-        cube(0.0, 82.8, -2.2, 4.4, 5.2, 4.4, "crimson_face", rot=[0, 45, 0]),
-        cube(0.0, 85.4, -2.0, 4.4, 1.8, 4.7, "crimson_face", rot=[4, 0, 0]),
-        cube(0.0, 86.5, -1.7, 3.3, 1.1, 3.6, "crimson_face", rot=[6, 0, 0]),
-        cube(0.0, 87.2, -1.4, 2.1, 0.6, 2.4, "crimson_face"),
-        cube(0.0, 81.2, 0.0, 4.0, 4.6, 2.2, "crimson_face"),
-        # Smoothly recessed brow temples & glabella
-        cube(-1.65, 84.30, -4.75, 1.65, 0.78, 0.90, "crimson_face", rot=[10, 14, 10]),
-        cube( 1.65, 84.30, -4.75, 1.65, 0.78, 0.90, "crimson_face", rot=[10, -14, -10]),
-        cube( 0.00, 84.08, -4.95, 1.15, 0.72, 0.72, "socket_dark"),
-        # Smooth sloped gaunt cheekbones tucked flush against temples (NO boxy side blocks!)
-        cube(-2.02, 80.95, -4.22, 0.90, 1.10, 1.85, "crimson_face", rot=[0, 26, -12]),
-        cube( 2.02, 80.95, -4.22, 0.90, 1.10, 1.85, "crimson_face", rot=[0, -26, 12]),
-        cube(-2.05, 79.35, -3.75, 1.05, 2.2, 1.65, "socket_dark", rot=[0, 14, 0]),
-        cube( 2.05, 79.35, -3.75, 1.05, 2.2, 1.65, "socket_dark", rot=[0, -14, 0]),
+        # Seamless rounded ovoid cranial vault (uniform crimson_face — NO black horizontal band across forehead!)
+        cube(0.0, 82.8, -1.7, 6.0, 6.0, 6.0, "crimson_face"),
+        cube(0.0, 82.8, -1.7, 5.2, 5.8, 5.2, "crimson_face", rot=[0, 45, 0]),
+        cube(0.0, 82.8, -1.7, 5.6, 5.2, 5.6, "crimson_face", rot=[45, 0, 0]),
+        cube(0.0, 85.4, -1.5, 5.0, 2.2, 5.0, "crimson_face", rot=[6, 0, 0]),
+        cube(0.0, 85.4, -1.5, 4.4, 2.0, 4.4, "crimson_face", rot=[6, 45, 0]),
+        cube(0.0, 86.2, -1.4, 3.8, 1.4, 4.0, "crimson_face", rot=[8, 0, 0]),
+        # Smooth continuous sculpted rear occiput fusing down into neck
+        cube(0.0, 80.6, 0.35, 4.8, 5.0, 2.8, "dark_flesh", rot=[-8, 0, 0]),
+        # Continuous heavy furrowed brow ridge (melts straight into cranium, NO hovering bricks!)
+        cube(0.0, 84.15, -4.55, 5.2, 1.05, 1.35, "crimson_face", rot=[12, 0, 0]),
+        cube(-1.75, 84.08, -4.62, 2.2, 0.92, 1.25, "crimson_face", rot=[12, 14, 9]),
+        cube( 1.75, 84.08, -4.62, 2.2, 0.92, 1.25, "crimson_face", rot=[12, -14, -9]),
+        cube( 0.00, 83.90, -4.85, 1.25, 0.90, 1.00, "socket_dark"),
         # Deep hollow black orbital backing
-        cube(-1.38, 82.42, -5.06, 2.32, 2.62, 0.92, "void_black"),
-        cube( 1.38, 82.50, -5.06, 2.32, 2.52, 0.92, "void_black"),
-        # Thin gaunt drooping hooked nose bridge & dark nostrils
-        cube(0.0, 81.55, -5.55, 0.66, 2.20, 1.02, "crimson_face", rot=[12, 0, 0]),
-        cube(0.0, 80.32, -5.74, 0.80, 0.78, 0.88, "crimson_face", rot=[-14, 0, 0]),
-        cube(-0.26, 80.02, -5.60, 0.26, 0.30, 0.34, "void_black"),
-        cube( 0.26, 80.02, -5.60, 0.26, 0.30, 0.34, "void_black"),
-        # Stretched ear-to-ear upturned grinning thin upper gum ridge
-        cube( 0.00, 79.35, -5.36, 1.85, 0.36, 0.70, "jaw_front"),
-        cube(-1.35, 79.72, -5.04, 1.55, 0.34, 0.68, "jaw_front", rot=[0, 18, 24]),
-        cube( 1.35, 79.72, -5.04, 1.55, 0.34, 0.68, "jaw_front", rot=[0, -18, -24]),
-        cube(-2.22, 80.38, -4.52, 0.95, 0.32, 0.62, "socket_dark", rot=[0, 26, 30]),
-        cube( 2.22, 80.38, -4.52, 0.95, 0.32, 0.62, "socket_dark", rot=[0, -26, -30]),
+        cube(-1.50, 82.28, -4.95, 2.55, 2.75, 1.15, "void_black"),
+        cube( 1.50, 82.34, -4.95, 2.55, 2.68, 1.15, "void_black"),
+        # Smooth sculpted zygomatic cheekbones & continuous temple-to-jaw flayed side walls (NO floating holes!)
+        cube(-2.65, 80.90, -3.35, 1.55, 4.4, 3.2, "crimson_face", rot=[0, 12, -6]),
+        cube( 2.65, 80.90, -3.35, 1.55, 4.4, 3.2, "crimson_face", rot=[0, -12, 6]),
+        cube(-2.22, 80.78, -4.40, 1.25, 1.15, 2.0, "crimson_face", rot=[0, 20, -10]),
+        cube( 2.22, 80.78, -4.40, 1.25, 1.15, 2.0, "crimson_face", rot=[0, -20, 10]),
+        # Thin gaunt drooping hooked nose bridge & deep recessed nostrils
+        cube(0.0, 81.48, -5.42, 0.80, 2.35, 1.18, "crimson_face", rot=[12, 0, 0]),
+        cube(0.0, 80.18, -5.66, 0.98, 0.88, 1.02, "crimson_face", rot=[-14, 0, 0]),
+        cube(-0.32, 79.88, -5.50, 0.30, 0.34, 0.40, "void_black"),
+        cube( 0.32, 79.88, -5.50, 0.30, 0.34, 0.40, "void_black"),
+        # Continuous stretched torn crimson upper gum/lip arch (NO detached mustache bars!)
+        cube( 0.00, 79.22, -5.08, 2.85, 0.72, 1.25, "jaw_front"),
+        cube(-1.82, 79.46, -4.68, 1.75, 0.76, 1.25, "jaw_front", rot=[0, 20, 14]),
+        cube( 1.82, 79.46, -4.68, 1.75, 0.76, 1.25, "jaw_front", rot=[0, -20, -14]),
         # Deep pitch-black hollow abyssal mouth/throat cavern
-        cube(0.0, 77.5, -2.85, 3.8, 5.0, 3.2, "void_black"),
+        cube(0.0, 77.5, -2.55, 4.7, 5.4, 3.6, "void_black"),
     ]
-    # Exact same staring pale eyes + dark void pupils — ONLY ROUNDED (octagonal orbs inside craters!)
-    head_cubes += round_eyeball(-1.36, 82.42, -5.58, 1.66, 0.56)
-    head_cubes += round_eyeball( 1.36, 82.50, -5.58, 1.58, 0.56)
-    # Dark outer upper/lower orbital hood rims + bruised lower eyebags framing rounded orbs
+    # Exact same iconic pale bloodshot staring wide eyes + dark pupil + wet corneal glint!
+    head_cubes += round_eyeball(-1.46, 82.28, -5.52, 1.76, 0.58)
+    head_cubes += round_eyeball( 1.46, 82.34, -5.52, 1.70, 0.58)
+    # Seamless dark bruised orbital lids framing the rounded orbs
     head_cubes += [
-        cube(-1.36, 83.48, -5.46, 2.15, 0.34, 0.46, "socket_dark", rot=[0, 0, 10]),
-        cube( 1.36, 83.56, -5.46, 2.15, 0.34, 0.46, "socket_dark", rot=[0, 0, -10]),
-        cube(-1.36, 81.40, -5.48, 2.02, 0.28, 0.42, "socket_dark", rot=[0, 0, -7]),
-        cube( 1.36, 81.50, -5.48, 2.02, 0.28, 0.42, "socket_dark", rot=[0, 0,  7]),
+        cube(-1.46, 83.38, -5.36, 2.38, 0.42, 0.56, "socket_dark", rot=[0, 0, 8]),
+        cube( 1.46, 83.44, -5.36, 2.38, 0.42, 0.56, "socket_dark", rot=[0, 0, -8]),
+        cube(-1.46, 81.20, -5.38, 2.25, 0.36, 0.52, "socket_dark", rot=[0, 0, -6]),
+        cube( 1.46, 81.28, -5.38, 2.25, 0.36, 0.52, "socket_dark", rot=[0, 0,  6]),
     ]
-    # Razor-sharp two-stage tapered needle fangs (alternating long canines & wicked inner spikes!)
+    # Dense razor-sharp curved upper fang row rooted cleanly in crimson gum ridge
     for fx, fy, fz, flen, rw, rz in (
-        (-1.86, 79.86, -4.68, 0.95, 0.19, 12), (-1.44, 79.52, -4.94, 1.48, 0.22, 6),
-        (-1.02, 79.26, -5.12, 0.88, 0.17, -3), (-0.64, 79.12, -5.22, 1.24, 0.19, 2),
-        (-0.28, 79.08, -5.26, 0.84, 0.16, -4), ( 0.08, 79.07, -5.27, 1.36, 0.20, 3),
-        ( 0.44, 79.10, -5.24, 0.82, 0.16, -5), ( 0.80, 79.20, -5.16, 1.26, 0.19, -4),
-        ( 1.18, 79.38, -5.04, 1.52, 0.22, -8), ( 1.62, 79.70, -4.82, 0.96, 0.19, -12),
+        (-2.12, 79.44, -4.52, 1.05, 0.22, 11), (-1.68, 79.16, -4.84, 1.56, 0.25, 6),
+        (-1.24, 79.00, -5.06, 0.94, 0.19, -2), (-0.82, 78.92, -5.18, 1.38, 0.22, 2),
+        (-0.42, 78.88, -5.24, 0.92, 0.18, -3), ( 0.00, 78.86, -5.26, 1.48, 0.23, 2),
+        ( 0.42, 78.88, -5.24, 0.90, 0.18, -4), ( 0.82, 78.92, -5.18, 1.40, 0.22, -3),
+        ( 1.24, 79.00, -5.06, 0.96, 0.19,  2), ( 1.68, 79.16, -4.84, 1.60, 0.25, -7),
+        ( 2.12, 79.44, -4.52, 1.04, 0.22, -11),
     ):
         head_cubes += needle_fang(fx, fy, fz, flen, rw, -1.0, rz)
-    bones.append({"name": "head", "parent": "neck", "pivot": pt(0, -0.10, 4.92), "cubes": head_cubes})
+    bones.append({"name": "head", "parent": "neck", "pivot": [0.0, 78.4, -1.6], "cubes": head_cubes})
 
-    # SEPARATE ARTICULATED ROUNDED U-SHAPED LOWER JAW + razor-sharp upward spikes!
+    # SEPARATE ARTICULATED SOLID SCULPTED LOWER JAW + torn cheek sinews + upward razor spikes!
     jaw_cubes = [
-        cube(-1.88, 78.3, -4.45, 0.68, 3.8, 1.02, "jaw_front", rot=[-8, 12, 12]),
-        cube( 1.88, 78.3, -4.45, 0.68, 3.8, 1.02, "jaw_front", rot=[-8, -12, -12]),
-        cube(-1.26, 75.8, -5.00, 0.76, 2.8, 1.05, "jaw_front", rot=[-14, 16, 24]),
-        cube( 1.26, 75.8, -5.00, 0.76, 2.8, 1.05, "jaw_front", rot=[-14, -16, -24]),
-        cube( 0.00, 74.60, -5.42, 2.00, 1.12, 1.15, "jaw_front"),
-        cube( 0.00, 74.60, -5.42, 1.58, 0.95, 1.02, "jaw_front", rot=[0, 0, 45]),
-        # Wet torn arterial crimson sinew strings stretching across mouth corners + tiny blood drips under chin
-        cube(-1.72, 77.7, -4.72, 0.20, 4.0, 0.22, "cheek_sinew", rot=[-4, 0, 6]),
-        cube(-1.44, 77.5, -4.80, 0.14, 3.6, 0.16, "cheek_sinew", rot=[-6, 0, 12]),
-        cube( 1.72, 77.7, -4.72, 0.20, 4.0, 0.22, "cheek_sinew", rot=[-4, 0, -6]),
-        cube( 1.44, 77.5, -4.80, 0.14, 3.6, 0.16, "cheek_sinew", rot=[-6, 0, -12]),
-        cube(-0.55, 73.75, -5.55, 0.14, 0.95, 0.14, "bloody_claws"),
-        cube( 0.38, 73.58, -5.60, 0.12, 1.32, 0.12, "bloody_claws"),
-        cube( 0.00, 75.7, -3.35, 2.8, 2.2, 2.2, "void_black"),
+        # Solid curved mandible sides seamlessly meeting upper cheekbones/masseters
+        cube(-2.24, 78.1, -3.62, 1.38, 4.5, 2.55, "jaw_front", rot=[-6, 12, 10]),
+        cube( 2.24, 78.1, -3.62, 1.38, 4.5, 2.55, "jaw_front", rot=[-6, -12, -10]),
+        cube(-1.58, 75.5, -4.55, 1.18, 3.0, 1.85, "jaw_front", rot=[-14, 18, 22]),
+        cube( 1.58, 75.5, -4.55, 1.18, 3.0, 1.85, "jaw_front", rot=[-14, -18, -22]),
+        cube( 0.00, 74.35, -5.12, 2.95, 1.55, 1.72, "jaw_front"),
+        cube( 0.00, 74.35, -5.12, 2.25, 1.32, 1.48, "jaw_front", rot=[0, 0, 45]),
+        # Continuous jaw underside closing gap back into neck
+        cube( 0.00, 75.2, -3.15, 3.8, 2.1, 3.0, "dark_flesh"),
+        # Wet torn arterial crimson sinew strings stretching inside mouth corners!
+        cube(-1.92, 77.7, -4.58, 0.24, 4.2, 0.26, "cheek_sinew", rot=[-4, 0, 6]),
+        cube(-1.60, 77.5, -4.68, 0.16, 3.8, 0.18, "cheek_sinew", rot=[-6, 0, 11]),
+        cube( 1.92, 77.7, -4.58, 0.24, 4.2, 0.26, "cheek_sinew", rot=[-4, 0, -6]),
+        cube( 1.60, 77.5, -4.68, 0.16, 3.8, 0.18, "cheek_sinew", rot=[-6, 0, -11]),
+        # Subtle short wet blood droplets hugging chin edge (no long rigid sticks!)
+        cube(-0.62, 73.52, -5.42, 0.18, 0.42, 0.18, "bloody_claws"),
+        cube( 0.44, 73.44, -5.48, 0.16, 0.56, 0.16, "bloody_claws"),
     ]
     for fx, fy, fz, flen, rw, rz in (
-        (-1.44, 76.12, -4.70, 1.15, 0.20, 10), (-1.00, 75.86, -5.00, 1.42, 0.22, 4),
-        (-0.56, 75.68, -5.18, 0.96, 0.17, -3), (-0.14, 75.62, -5.22, 1.38, 0.21, 3),
-        ( 0.28, 75.64, -5.20, 0.94, 0.17, -4), ( 0.70, 75.78, -5.08, 1.44, 0.22, -5),
-        ( 1.16, 76.04, -4.84, 1.16, 0.20, -10),
+        (-1.66, 75.90, -4.52, 1.24, 0.23, 10), (-1.20, 75.60, -4.88, 1.52, 0.24, 5),
+        (-0.74, 75.40, -5.08, 1.00, 0.19, -2), (-0.28, 75.34, -5.14, 1.48, 0.23, 2),
+        ( 0.20, 75.34, -5.14, 1.02, 0.19, -3), ( 0.66, 75.42, -5.04, 1.50, 0.24, -4),
+        ( 1.14, 75.62, -4.84, 1.04, 0.19,  3), ( 1.60, 75.90, -4.52, 1.24, 0.23, -10),
     ):
         jaw_cubes += needle_fang(fx, fy, fz, flen, rw, 1.0, rz)
-    bones.append({"name": "jaw", "parent": "head", "pivot": pt(0, -0.22, 5.00), "cubes": jaw_cubes})
+    bones.append({"name": "jaw", "parent": "head", "pivot": [0.0, 79.4, -2.9], "cubes": jaw_cubes})
 
-    # LONG ROUNDED BONY ARMS & BLOODY CLAWED HANDS (8-sided rounded cylinders + fused spheres!)
+    # ============================================================
+    # SCULPTED MUSCULAR-GAUNT LONG ARMS & BLOODY CLAWED HANDS
+    # (Full deltoid -> bicep/tricep -> elbow -> thick forearm -> tapered wrist!)
+    # ============================================================
     for side, pref in ((-1, "L"), (1, "R")):
-        sh = (side * 0.49 * S, 4.40 * S, 0.00 * S)
-        el = (side * 0.60 * S, 3.24 * S, 0.07 * S)
-        wr = (side * 0.62 * S, 1.98 * S, -0.15 * S)
-        hd = (side * 0.63 * S, 1.72 * S, -0.21 * S)
+        sh = (side * 8.3, 69.8, 0.2)
+        el = (side * 9.8, 51.4, 1.1)
+        wr = (side * 10.2, 31.8, -1.8)
+        hd = (side * 10.3, 27.6, -2.6)
 
-        ua_cubes = []
-        ua_cubes += joint_cube(sh, el, 1.85, 1.95, "body_flesh", rounded=True)
-        ua_cubes += rounded_cube(sh[0], sh[1], sh[2], 2.4, 2.4, 2.4, "body_flesh", axis="y")
-        ua_cubes += rounded_cube(el[0], el[1], el[2], 2.3, 2.3, 2.3, "body_flesh", axis="y")
+        ua_cubes = loft_limb(sh, el, [
+            (0.00, 4.10, 4.35, 0.0,   "body_flesh"),  # smooth deltoid shoulder cap
+            (0.20, 3.70, 3.95, -0.05, "body_flesh"),  # deltoid->bicep taper
+            (0.42, 3.30, 3.60, 0.05,  "body_flesh"),  # bicep/tricep muscle belly
+            (0.64, 2.95, 3.25, 0.05,  "body_flesh"),  # lower bicep
+            (0.84, 2.68, 2.90, 0.10,  "body_flesh"),  # smooth elbow transition (no black cuff!)
+            (1.00, 2.75, 2.95, 0.15,  "body_flesh"),  # rounded elbow capsule
+        ])
+        # Subtle bony elbow olecranon knob behind elbow joint
+        ua_cubes += rounded_cube(el[0], el[1], el[2] + 1.15, 1.30, 1.60, 1.20, "exposed_bone", axis="y")
         bones.append({"name": f"{pref}_upper_arm", "parent": "chest",
                       "pivot": [round(v, 3) for v in sh], "cubes": ua_cubes})
 
-        fa_cubes = []
-        fa_cubes += joint_cube(el, wr, 1.60, 1.70, "body_flesh", rounded=True)
-        fa_cubes += rounded_cube(wr[0], wr[1], wr[2], 1.95, 1.95, 1.80, "body_flesh", axis="y")
+        fa_cubes = loft_limb(el, wr, [
+            (0.00, 2.82, 3.00, 0.0,   "body_flesh"),  # elbow overlap
+            (0.20, 2.98, 2.98, -0.12, "body_flesh"),  # smooth brachioradialis flexor flare!
+            (0.44, 2.68, 2.62, -0.05, "body_flesh"),  # mid forearm taper
+            (0.68, 2.34, 2.22, 0.0,   "body_flesh"),  # distal forearm
+            (0.86, 2.08, 1.92, 0.0,   "pale_tendon"), # gaunt wrist tendons
+            (1.00, 2.08, 1.85, 0.0,   "body_flesh"),  # bony wrist joint
+        ])
         bones.append({"name": f"{pref}_forearm", "parent": f"{pref}_upper_arm",
                       "pivot": [round(v, 3) for v in el], "cubes": fa_cubes})
 
-        hand_cubes = []
-        hand_cubes += joint_cube(wr, hd, 2.50, 1.22, "body_flesh", rounded=True)
-        hand_cubes += rounded_cube(hd[0], hd[1], hd[2], 2.6, 1.35, 1.35, "body_flesh", axis="y")
+        hand_cubes = loft_limb(wr, hd, [
+            (0.00, 2.55, 1.65, 0.0, "body_flesh"),
+            (0.55, 3.15, 1.70, 0.0, "body_flesh"),
+            (1.00, 3.25, 1.60, 0.0, "body_flesh"),
+        ])
+        # Muscular thumb eminence pad on inner side of palm
+        hand_cubes += rounded_cube(hd[0] - side * 1.4, wr[1] - 2.3, hd[2] - 0.15, 1.35, 2.2, 1.35, "dark_flesh", axis="y")
         bones.append({"name": f"{pref}_hand", "parent": f"{pref}_forearm",
                       "pivot": [round(v, 3) for v in wr], "cubes": hand_cubes})
 
         fing_cubes = []
-        for fx_o, fl1, fl2, spread in (
-            (-side * 1.15, 3.6, 2.2, -side * 0.9),
-            (-side * 0.68, 4.9, 2.6, -side * 0.35),
-            ( 0.00,        5.4, 2.9, 0.0),
-            ( side * 0.62, 4.9, 2.6, side * 0.35),
-            ( side * 1.10, 4.1, 2.2, side * 0.7),
+        for fx_o, fl1, fl2, spread, w1 in (
+            (-side * 1.35, 3.6, 2.3, -side * 1.0, 0.68),  # thumb
+            (-side * 0.78, 4.9, 2.8, -side * 0.36, 0.62), # index
+            ( 0.00,        5.5, 3.1,  0.00,       0.64),  # middle
+            ( side * 0.74, 4.9, 2.7,  side * 0.36, 0.60), # ring
+            ( side * 1.30, 4.1, 2.3,  side * 0.72, 0.54), # pinky
         ):
-            k0 = (hd[0] + fx_o, hd[1] + 0.1, hd[2])
+            k0 = (hd[0] + fx_o, hd[1] + 0.15, hd[2])
             k1 = (k0[0] + spread, k0[1] - fl1, k0[2] - 0.55)
-            k2 = (k1[0] + spread * 0.5, k1[1] - fl2, k1[2] - 0.95)
-            fing_cubes.append(joint_cube(k0, k1, 0.48, 0.48, "body_flesh"))
-            fing_cubes.append(joint_cube(k1, k2, 0.32, 0.32, "bloody_claws"))
+            k2 = (k1[0] + spread * 0.45, k1[1] - fl2, k1[2] - 1.05)
+            fing_cubes.append(joint_cube(k0, k1, w1, w1, "body_flesh"))
+            fing_cubes.append(joint_cube(k1, k2, w1 * 0.62, w1 * 0.62, "bloody_claws"))
         bones.append({"name": f"{pref}_fingers", "parent": f"{pref}_hand",
                       "pivot": [round(v, 3) for v in hd], "cubes": fing_cubes})
 
-    # LONG ROUNDED EMACIATED LEGS & TALONED FEET
+    # ============================================================
+    # SCULPTED EMACIATED-MUSCULAR LEGS & TALONED FEET
+    # (Broad thigh fusing into glutes -> kneecap -> bulging calf -> Achilles -> arch & claws!)
+    # ============================================================
     for side, pref in ((-1, "L"), (1, "R")):
-        hp = (side * 0.24 * S, 2.75 * S, 0.01 * S)
-        kn = (side * 0.27 * S, 1.46 * S, -0.11 * S)
-        an = (side * 0.25 * S, 0.18 * S, 0.06 * S)
+        hp = (side * 4.2, 44.0, 0.2)
+        kn = (side * 4.6, 23.0, -1.6)
+        an = (side * 4.3, 3.1, 1.0)
 
-        th_cubes = []
-        th_cubes += joint_cube(hp, kn, 2.25, 2.45, "body_flesh", rounded=True)
-        th_cubes += rounded_cube(kn[0], kn[1], kn[2], 2.6, 2.6, 2.6, "body_flesh", axis="y")
+        th_cubes = loft_limb(hp, kn, [
+            (0.00, 4.45, 4.85, 0.35, "body_flesh"),  # smooth hip/glute fusion
+            (0.20, 4.15, 4.55, 0.18, "body_flesh"),  # upper quadriceps/hamstring belly
+            (0.42, 3.72, 4.15, 0.05, "body_flesh"),  # mid thigh taper
+            (0.64, 3.30, 3.68, -0.05,"body_flesh"),  # lower thigh
+            (0.84, 3.00, 3.30, -0.12,"body_flesh"),  # smooth knee transition (no black cuff!)
+            (1.00, 2.95, 3.25, -0.22,"body_flesh"),  # rounded knee capsule
+        ])
+        # Subtle bony kneecap (patella)
+        th_cubes += rounded_cube(kn[0], kn[1] + 0.3, kn[2] - 1.45, 1.60, 1.90, 1.00, "exposed_bone", axis="y")
         bones.append({"name": f"{pref}_thigh", "parent": "pelvis",
                       "pivot": [round(v, 3) for v in hp], "cubes": th_cubes})
 
-        sh_cubes = []
-        sh_cubes += joint_cube(kn, an, 1.75, 2.00, "body_flesh", rounded=True)
-        sh_cubes += rounded_cube(an[0], an[1], an[2], 2.1, 2.1, 2.1, "body_flesh", axis="y")
+        sh_cubes = loft_limb(kn, an, [
+            (0.00, 2.88, 3.15, 0.00, "body_flesh"),  # knee socket
+            (0.20, 3.28, 3.85, 0.55, "body_flesh"),  # bulging gastrocnemius calf!
+            (0.42, 2.95, 3.45, 0.40, "body_flesh"),  # lower calf taper
+            (0.66, 2.52, 2.88, 0.22, "body_flesh"),  # distal shin
+            (0.84, 2.22, 2.48, 0.12, "pale_tendon"), # Achilles tendon!
+            (1.00, 2.38, 2.58, 0.00, "body_flesh"),  # ankle malleoli
+        ])
         bones.append({"name": f"{pref}_shin", "parent": f"{pref}_thigh",
                       "pivot": [round(v, 3) for v in kn], "cubes": sh_cubes})
 
         ft_cubes = [
-            cube(an[0], 1.15, an[2] - 1.5, 2.40, 1.70, 5.7, "body_flesh"),
-            joint_cube((an[0] - 0.85, 1.0, an[2] - 4.0), (an[0] - 1.05, 0.4, an[2] - 6.6), 0.48, 0.60, "bloody_claws"),
-            joint_cube((an[0],        1.0, an[2] - 4.1), (an[0],        0.4, an[2] - 6.9), 0.52, 0.60, "bloody_claws"),
-            joint_cube((an[0] + 0.85, 1.0, an[2] - 4.0), (an[0] + 1.05, 0.4, an[2] - 6.6), 0.48, 0.60, "bloody_claws"),
+            # Rounded heel pad, raised arch & broad forefoot ball (flat bottom at Y=0.0!)
+            cube(an[0], 1.25, an[2] + 0.35, 2.55, 2.25, 2.75, "body_flesh"),
+            cube(an[0], 0.95, an[2] - 1.85, 2.95, 1.90, 3.85, "body_flesh"),
+            cube(an[0], 0.85, an[2] - 3.65, 3.30, 1.70, 2.35, "dark_flesh"),
+            joint_cube((an[0] - 1.15, 0.95, an[2] - 4.4), (an[0] - 1.45, 0.36, an[2] - 6.9), 0.64, 0.70, "bloody_claws"),
+            joint_cube((an[0] - 0.38, 0.95, an[2] - 4.5), (an[0] - 0.45, 0.36, an[2] - 7.3), 0.68, 0.70, "bloody_claws"),
+            joint_cube((an[0] + 0.40, 0.95, an[2] - 4.5), (an[0] + 0.48, 0.36, an[2] - 7.2), 0.66, 0.70, "bloody_claws"),
+            joint_cube((an[0] + 1.15, 0.95, an[2] - 4.4), (an[0] + 1.42, 0.36, an[2] - 6.7), 0.60, 0.68, "bloody_claws"),
         ]
         bones.append({"name": f"{pref}_foot", "parent": f"{pref}_shin",
                       "pivot": [round(v, 3) for v in an], "cubes": ft_cubes})
@@ -991,39 +1148,39 @@ def build_all_34_bedrock_animations(geo):
         sb("R_upper_arm", arx,  10); sb("R_forearm", -30); sb("R_fingers", -60)
     add("trapdoor_open", 1.2, 8, False, p_trap)
 
-    # 10. climb_ladder (vertical)
+    # 10. climb_ladder (vertical, zero ry twist near -90°)
     def p_ladder(t, sb):
         a = t * 2 * math.pi; s = math.sin(a); c = math.cos(a)
-        sb("pelvis", 4, s * 7, 0, (0, 0.10, -0.15))
-        sb("spine_01", 6, -s * 5); sb("spine_02", 6); sb("chest", 4, 0, s * 10)
+        sb("pelvis", 4, s * 6, 0, (0, 0.10, -0.15))
+        sb("spine_01", 6, -s * 5); sb("spine_02", 6); sb("chest", 4, 0, s * 8)
         sb("neck", -22); sb("head", -26); sb("jaw", 24)
-        sb("L_upper_arm", -125 + 38 * s, 14); sb("L_forearm", -42 - 25 * c); sb("L_fingers", -60)
-        sb("R_upper_arm", -125 - 38 * s, -14); sb("R_forearm", -42 + 25 * c); sb("R_fingers", -60)
+        sb("L_upper_arm", -125 + 36 * s, 0,  14); sb("L_forearm", -40 - 22 * c); sb("L_fingers", -55)
+        sb("R_upper_arm", -125 - 36 * s, 0, -14); sb("R_forearm", -40 + 22 * c); sb("R_fingers", -55)
         sb("L_thigh", -45 - 28 * s); sb("L_shin", 72 + 25 * s); sb("R_thigh", -45 + 28 * s); sb("R_shin", 72 - 25 * s)
     add("climb_ladder", 1.1, 8, True, p_ladder, ag=False)
 
-    # 11. climb_blocks (vertical)
+    # 11. climb_blocks (vertical, clean rz outward abduction — zero twisted arms!)
     def p_climb_blocks(t, sb):
         a = t * 2 * math.pi; s = math.sin(a); c = math.cos(a)
-        sb("pelvis", -6, s * 12, 0, (s * 0.10, 0.16, -0.22 + abs(s) * 0.10))
-        sb("spine_01", 12, -s * 9); sb("spine_02", 12, -s * 8); sb("chest", 10, 0, s * 18)
-        sb("neck", -30); sb("head", -34, -s * 12); sb("jaw", 36 + abs(s) * 8)
-        sb("L_upper_arm", -130 + 42 * s, 34 - 12 * c); sb("L_forearm", -55 - 22 * c, -18); sb("L_fingers", -75)
-        sb("R_upper_arm", -130 - 42 * s, -34 + 12 * c); sb("R_forearm", -55 + 22 * c, 18); sb("R_fingers", -75)
-        sb("L_thigh", -56 - 30 * s, 26); sb("L_shin", 86 + 26 * s); sb("R_thigh", -56 + 30 * s, -26); sb("R_shin", 86 - 26 * s)
+        sb("pelvis", -6, s * 10, 0, (s * 0.10, 0.16, -0.22 + abs(s) * 0.10))
+        sb("spine_01", 12, -s * 8); sb("spine_02", 12, -s * 6); sb("chest", 10, 0, s * 14)
+        sb("neck", -30); sb("head", -34, -s * 10); sb("jaw", 36 + abs(s) * 8)
+        sb("L_upper_arm", -126 + 38 * s, 0,  22 + 8 * c); sb("L_forearm", -46 - 22 * c); sb("L_fingers", -70)
+        sb("R_upper_arm", -126 - 38 * s, 0, -22 - 8 * c); sb("R_forearm", -46 + 22 * c); sb("R_fingers", -70)
+        sb("L_thigh", -56 - 30 * s, -12); sb("L_shin", 84 + 24 * s); sb("R_thigh", -56 + 30 * s, 12); sb("R_shin", 84 - 24 * s)
     add("climb_blocks", 1.0, 8, True, p_climb_blocks, ag=False)
 
-    # 12. attack (fixed outward ry!)
+    # 12. attack (clean rz lateral spread — zero inward twist!)
     def p_attack(t, sb):
         if t < 0.35: wind, strike = t / 0.35, 0.0
         elif t < 0.65: u = (t - 0.35) / 0.30; wind, strike = 1 - u, u
         else: wind, strike = 0.0, 1 - (t - 0.65) / 0.35
         sb("pelvis", 6 + strike * 10, 0, 0, (0, 0, 0))
         sb("spine_01", 8 - wind * 10 + strike * 18); sb("spine_02", 8 - wind * 10 + strike * 16)
-        sb("chest", 6 - wind * 8 + strike * 14, 0, wind * 14 - strike * 18)
+        sb("chest", 6 - wind * 8 + strike * 14, 0, wind * 12 - strike * 16)
         sb("neck", -12 - strike * 8); sb("head", -10 - strike * 8); sb("jaw", 44 * wind + 14 * strike)
-        sb("R_upper_arm", -118 * wind - 72 * strike,  32 * wind - 14 * strike); sb("R_forearm", -36 * wind - 18 * strike); sb("R_fingers", -48 * strike)
-        sb("L_upper_arm", -108 * wind - 66 * strike, -30 * wind + 14 * strike); sb("L_forearm", -34 * wind - 20 * strike); sb("L_fingers", -48 * strike)
+        sb("R_upper_arm", -118 * wind - 72 * strike, 0, -(26 * wind - 6 * strike)); sb("R_forearm", -36 * wind - 18 * strike); sb("R_fingers", -48 * strike)
+        sb("L_upper_arm", -108 * wind - 66 * strike, 0,  (24 * wind - 6 * strike)); sb("L_forearm", -34 * wind - 20 * strike); sb("L_fingers", -48 * strike)
     add("attack", 0.9, 8, False, p_attack)
 
     def ik_2bone(dz, dy, L1, L2, parent_wrx, bend_sign):
@@ -1039,40 +1196,46 @@ def build_all_34_bedrock_animations(geo):
         rx_l = math.degrees(w2)
         return rx_u, rx_l, math.degrees(w1 + w2)
 
-    # Exact segment lengths matching build_stalker_geo() (in pixels)
-    ARM_L1, ARM_L2 = 18.68, 20.47
-    LEG_L1, LEG_L2 = 20.75, 20.66
-    # World offset from pelvis pivot (0, 43.84, 0.64) to shoulder (44*16-43.84 = +26.56 along spine!)
-    # and hip (+0.16 along spine)
+    # Exact segment lengths dynamically read from sculpted geo_bones!
+    b_piv = {b["name"]: b["pivot"] for b in geo_bones}
+    def _bdist(a, b):
+        pa, pb = b_piv[a], b_piv[b]
+        return math.sqrt(sum((pb[i] - pa[i]) ** 2 for i in range(3)))
+    PEL_Y0 = b_piv["pelvis"][1]
+    SH_DIST = b_piv["L_upper_arm"][1] - PEL_Y0
+    HP_DIST = b_piv["L_thigh"][1] - PEL_Y0
+    ARM_L1 = _bdist("L_upper_arm", "L_forearm")
+    ARM_L2 = _bdist("L_forearm", "L_hand")
+    LEG_L1 = _bdist("L_thigh", "L_shin")
+    LEG_L2 = _bdist("L_shin", "L_foot")
     def torso_joint_world(pelvis_y_px, torso_rx_deg, spine_dist_px):
         rad = math.radians(torso_rx_deg)
         return (-math.sin(rad) * spine_dist_px, pelvis_y_px + math.cos(rad) * spine_dist_px)
 
-    # 13. crawl_tunnel (true flat 1-block belly crawl, IK-planted flat pulling arms!)
+    # 13. crawl_tunnel (true flat 1-block belly crawl, IK-planted flat pulling arms with clean rz!)
     def p_crawl(t, sb):
-        a = t * 2 * math.pi; s = math.sin(a); c = math.cos(a)
+        a = t * 2 * math.pi; s = math.sin(a)
         torso_rx = 88.0
-        pel_y = 8.5  # very low ~0.53m off floor!
-        sb("pelvis", torso_rx, s * 3.0, s * 4.0, (s * 0.03, (pel_y - 43.84) / 16.0, 0.0))
+        pel_y = 9.0
+        sb("pelvis", torso_rx, s * 3.0, s * 4.0, (s * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
         sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, -s * 4.0, s * 5.0)
         sb("neck", -40); sb("head", -42, -s * 6.0); sb("jaw", 30 + abs(s) * 8)
-        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, 26.56)
+        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, SH_DIST)
         wrx_torso = torso_rx - 3.0
         for pref, side, ph in (("L", -1, s), ("R", 1, -s)):
             tz = sh_z - 22.0 - 8.5 * ph
             ty = 2.0 + 3.0 * max(0.0, ph)
             ru, rl, wl = ik_2bone(tz - sh_z, ty - sh_y, ARM_L1, ARM_L2, wrx_torso, +1)
-            sb(f"{pref}_upper_arm", ru, -side * 16.0)
-            sb(f"{pref}_forearm", rl, side * 6.0)
+            sb(f"{pref}_upper_arm", ru, 0.0, -side * 16.0)
+            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
             sb(f"{pref}_hand", -88.0 - wl)
             sb(f"{pref}_fingers", 8.0)
-            # Flat trailing legs resting flush DOWN onto the dirt (world_rx ~82°!)
-            sb(f"{pref}_thigh", -7.0 + 3.0 * ph, -side * 12.0)
-            sb(f"{pref}_shin", -2.0 + 5.0 * max(0.0, ph))
+            sb(f"{pref}_thigh", -7.0 + 3.0 * ph, -side * 10.0)
+            sb(f"{pref}_shin", max(0.0, -2.0 + 5.0 * max(0.0, ph)))
             sb(f"{pref}_foot", -torso_rx + 8.0)
     add("crawl_tunnel", 1.1, 12, True, p_crawl)
 
-    # 14. crawl_emerge (grounded hauling upright!)
+    # 14. crawl_emerge (grounded hauling upright — FIXED natural negative bent elbows!)
     def p_emerge(t, sb):
         if t < 0.42: u = t / 0.42; grab, rise = u * u * (3 - 2 * u), 0.0
         elif t < 0.88: u = (t - 0.42) / 0.46; grab, rise = 1 - u * 0.75, u * u * (3 - 2 * u)
@@ -1080,9 +1243,9 @@ def build_all_34_bedrock_animations(geo):
         sb("pelvis", 84 * (1 - rise) + 12 * rise, 0, 0, (0, 0.85 * (1 - rise) - 0.15 * grab, 0))
         sb("spine_01", 14 * rise + 4 * grab); sb("spine_02", 14 * rise - 6 * (1 - rise)); sb("chest", 10 * rise - 10 * grab)
         sb("neck", -38 * (1 - rise) - 18 * rise); sb("head", -40 * (1 - rise) - 16 * rise, 12 * math.sin(t * math.pi)); sb("jaw", 24 + 20 * grab)
-        arx = -146 * (1 - rise) - 62 * rise
-        sb("L_upper_arm", arx, 30 * (1 - rise) + 16 * rise); sb("L_forearm", 28 * (1 - rise) - 32 * rise, -16 * (1 - rise)); sb("L_fingers", -68 * grab - 20)
-        sb("R_upper_arm", arx, -30 * (1 - rise) - 16 * rise); sb("R_forearm", 28 * (1 - rise) - 32 * rise, 16 * (1 - rise)); sb("R_fingers", -68 * grab - 20)
+        arx = -132 * (1 - rise) - 62 * rise
+        sb("L_upper_arm", arx, 0,  22 * (1 - rise) + 14 * rise); sb("L_forearm", -28 * (1 - rise) - 34 * rise); sb("L_fingers", -62 * grab - 20)
+        sb("R_upper_arm", arx, 0, -22 * (1 - rise) - 14 * rise); sb("R_forearm", -28 * (1 - rise) - 34 * rise); sb("R_fingers", -62 * grab - 20)
         cr = math.sin(rise * math.pi)
         sb("L_thigh", -18 * (1 - rise) - 52 * cr - 10 * rise); sb("L_shin", 28 * (1 - rise) + 88 * cr + 16 * rise)
         sb("R_thigh", -16 * (1 - rise) - 46 * cr - 10 * rise); sb("R_shin", 24 * (1 - rise) + 82 * cr + 16 * rise)
@@ -1140,7 +1303,7 @@ def build_all_34_bedrock_animations(geo):
         # Pelvis height 29.5 px (~1.84m): knees hover athletically off the dirt while ALL 4 paws/feet hit Y=0!
         pel_y = 29.5
         s = math.sin(a)
-        sb("pelvis", torso_rx, s * 2.5, s * 4.5, (s * 0.03, (pel_y - 43.84) / 16.0, 0.0))
+        sb("pelvis", torso_rx, s * 2.5, s * 4.5, (s * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
         sb("spine_01", 0.0, 0, -s * 3.0)
         sb("spine_02", -2.0, 0, -s * 3.0)
         sb("chest", -2.0, -s * 3.0, s * 4.0)
@@ -1149,16 +1312,16 @@ def build_all_34_bedrock_animations(geo):
         sb("jaw", 38.0 + abs(s) * 8.0)
 
         wrx_chest = torso_rx - 4.0
-        sh_z, sh_y = torso_joint_world(pel_y, wrx_chest, 26.56)
-        hp_z, hp_y = torso_joint_world(pel_y, torso_rx, 0.16)
+        sh_z, sh_y = torso_joint_world(pel_y, wrx_chest, SH_DIST)
+        hp_z, hp_y = torso_joint_world(pel_y, torso_rx, HP_DIST)
 
         for pref, side, ph in (("L", -1, s), ("R", 1, -s)):
             swing_a = max(0.0, math.cos(a + (0.0 if side < 0 else math.pi)))
             az = sh_z - 9.0 - 8.5 * ph
             ay = 2.6 + 2.5 * swing_a
             ru, rl, wl = ik_2bone(az - sh_z, ay - sh_y, ARM_L1, ARM_L2, wrx_chest, +1)
-            sb(f"{pref}_upper_arm", ru, -side * 8.0)
-            sb(f"{pref}_forearm", rl, side * 4.0)
+            sb(f"{pref}_upper_arm", ru, 0.0, -side * 8.0)
+            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
             sb(f"{pref}_hand", -88.0 - wl)
             sb(f"{pref}_fingers", 8.0)
 
@@ -1168,7 +1331,7 @@ def build_all_34_bedrock_animations(geo):
             ly = 1.6 + 2.4 * swing_l
             lru, lrl, lwl = ik_2bone(lz - hp_z, ly - hp_y, LEG_L1, LEG_L2, torso_rx, -1)
             sb(f"{pref}_thigh", lru, -side * 8.0)
-            sb(f"{pref}_shin", lrl)
+            sb(f"{pref}_shin", max(0.0, lrl))
             sb(f"{pref}_foot", -lwl)
     add("quadruped_sprint", 0.56, 16, True, p_quad)
 
@@ -1191,7 +1354,7 @@ def build_all_34_bedrock_animations(geo):
             sb("pelvis", 10 + sm * 8, 0, 0, (0, 0.05, 0))
             sb("spine_01", 8); sb("spine_02", 8); sb("chest", 8, 0, -18 * sm)
             sb("neck", -12); sb("head", -10); sb("jaw", 34 * sm + 12)
-            sb("R_upper_arm", -104 * sm - 20, 14); sb("R_forearm", -22); sb("R_fingers", -45)
+            sb("R_upper_arm", -104 * sm - 20, 0, -14); sb("R_forearm", -24); sb("R_fingers", -45)
             sb("L_upper_arm", -12, -8); sb("L_forearm", -18); sb("L_fingers", -20)
             sb("L_thigh", -20); sb("L_shin", 38); sb("L_foot", -18)
             sb("R_thigh", -20); sb("R_shin", 38); sb("R_foot", -18)
@@ -1200,8 +1363,8 @@ def build_all_34_bedrock_animations(geo):
             sb("pelvis", 14 + 34 * v, 8 * math.sin(u * 2 * math.pi), 0, (0, 0.20 - 0.45 * u, 0))
             sb("spine_01", 8); sb("spine_02", 8); sb("chest", 6)
             sb("neck", -24); sb("head", -22); sb("jaw", 32)
-            sb("L_upper_arm", -88 + 30 * u, -20); sb("L_forearm", -36 + 18 * u); sb("L_fingers", -25)
-            sb("R_upper_arm", -88 + 30 * u,  20); sb("R_forearm", -36 + 18 * u); sb("R_fingers", -25)
+            sb("L_upper_arm", -88 + 30 * u, 0,  18); sb("L_forearm", -36 + 18 * u); sb("L_fingers", -25)
+            sb("R_upper_arm", -88 + 30 * u, 0, -18); sb("R_forearm", -36 + 18 * u); sb("R_fingers", -25)
             sb("L_thigh", -60 * (1 - u) - 20 * u, -10); sb("L_shin", 88 * (1 - u) + 32 * u)
             sb("R_thigh", -28 * (1 - u) - 62 * v,  10); sb("R_shin", 48 * (1 - u) + 92 * v)
         else:
@@ -1226,28 +1389,44 @@ def build_all_34_bedrock_animations(geo):
         sb("R_upper_arm", -48 - 38 * s,  14); sb("R_forearm", -38 - 16 * c); sb("R_fingers", -35)
     add("water_sprint", 0.72, 10, True, p_wsprint)
 
-    # 23. water_reach
+    # 23. water_reach — dramatic forward crouch reaching BOTH long arms straight down into water!
     def p_wreach(t, sb):
         u = math.sin(t * math.pi)
-        sb("pelvis", 16 + 12 * u, 0, 0, (0, 0.12, -0.78 - 0.35 * u))
-        sb("spine_01", 12 + 8 * u); sb("spine_02", 12 + 6 * u); sb("chest", 10 + 6 * u, 0, -14 * u)
-        sb("neck", 8); sb("head", 14, -8 * u); sb("jaw", 34)
-        sb("R_upper_arm", -24 - 16 * u, 8); sb("R_forearm", -10); sb("R_fingers", -55 * u - 10)
-        sb("L_upper_arm", -8, -12); sb("L_forearm", -14)
+        sb("pelvis", 22 + 16 * u, 0, 0, (0, 0.12, -0.45 - 0.25 * u))
+        sb("spine_01", 12 + 10 * u); sb("spine_02", 12 + 8 * u); sb("chest", 10 + 8 * u, 0, -10 * u)
+        sb("neck", -8 + 12 * u); sb("head", -6 + 16 * u, -8 * u); sb("jaw", 36)
+        sb("R_upper_arm", -54 - 22 * u, 0, -12); sb("R_forearm", -18); sb("R_fingers", -50 * u - 10)
+        sb("L_upper_arm", -36 - 14 * u, 0,  14); sb("L_forearm", -22); sb("L_fingers", -30 * u - 10)
         sb("L_thigh", -42); sb("L_shin", 76); sb("R_thigh", -46); sb("R_shin", 80)
     add("water_reach", 0.8, 6, False, p_wreach, ag=False)
 
-    # 24. swim_chase (underwater 3D)
+    # 24. swim_chase — fluid, terrifying predatory FREESTYLE FRONT-CRAWL!
+    # Clean rz outward recovery, ZERO ry twist, ZERO backward elbow bends, crisp flutter kick!
     def p_swim(t, sb):
         a = t * 2 * math.pi; s = math.sin(a); c = math.cos(a)
-        sb("pelvis", 82, s * 8, s * 8, (0, 0.55, -1.5))
-        sb("spine_01", 6 * s, 0, -s * 8); sb("spine_02", -6 * c, 0, -s * 10); sb("chest", -8, 0, s * 14)
-        sb("neck", -36); sb("head", -38); sb("jaw", 36 + abs(s) * 8)
-        sb("L_upper_arm", -140 + 36 * s, 30 + 20 * c); sb("L_forearm", 18 + 20 * c, -18); sb("L_fingers", -25)
-        sb("R_upper_arm", -140 - 36 * s, -30 - 20 * c); sb("R_forearm", 18 - 20 * c, 18); sb("R_fingers", -25)
-        sb("L_thigh", -10 + 28 * s, 10); sb("L_shin", 18 + 32 * max(0, -c))
-        sb("R_thigh", -10 - 28 * s, -10); sb("R_shin", 18 + 32 * max(0, c))
-    add("swim_chase", 0.8, 8, True, p_swim, ag=False)
+        sb("pelvis", 86, s * 6, s * 4, (0, 0.45, -1.25))
+        sb("spine_01", 3 * s, 0, -s * 5)
+        sb("spine_02", -3 * c, 0, -s * 6)
+        sb("chest", -4, 0, s * 9)
+        sb("neck", -38); sb("head", -42, -s * 5); sb("jaw", 36 + abs(s) * 8)
+        for pref, side, ph in (("L", -1, a), ("R", 1, a + math.pi)):
+            sp = math.sin(ph); cp = math.cos(ph)
+            pull = max(0.0, -cp)      # underwater catch & pull down-back
+            rec  = max(0.0,  cp)      # clean lateral recovery swinging forward
+            # rx sweeps smoothly: -158° (entry ahead) -> -102° (catch) -> -46° (push past hip) -> -102° (recovery)
+            ua_rx = -102.0 + 56.0 * sp
+            # rz abducts outward cleanly (L=+rz, R=-rz), zero wrist-twisting ry!
+            ua_rz = -side * (16.0 + 22.0 * rec)
+            # elbow ALWAYS bent naturally (-10°..-52°, NEVER positive!)
+            fa_rx = -14.0 - 38.0 * pull - 18.0 * rec
+            sb(f"{pref}_upper_arm", ua_rx, 0.0, ua_rz)
+            sb(f"{pref}_forearm", fa_rx, 0.0, 0.0)
+            sb(f"{pref}_hand", -8.0 - 10.0 * pull)
+            sb(f"{pref}_fingers", -14.0 - 16.0 * pull)
+        # Alternating crisp flutter kick (knees bend naturally backward ONLY >= +6°, pointed toes!)
+        sb("L_thigh", -8 + 18 * math.sin(a * 2), -6); sb("L_shin", 10 + 20 * max(0.0, -math.cos(a * 2))); sb("L_foot", 34)
+        sb("R_thigh", -8 - 18 * math.sin(a * 2),  6); sb("R_shin", 10 + 20 * max(0.0,  math.cos(a * 2))); sb("R_foot", 34)
+    add("swim_chase", 0.92, 16, True, p_swim, ag=False)
 
     # 25. bed_door_open — stands tall at door, one arm swings door open, other hangs dead down!
     def p_bed_door(t, sb):
@@ -1314,44 +1493,43 @@ def build_all_34_bedrock_animations(geo):
         pull_L = math.sin(a)
         pull_R = -pull_L
         torso_rx = 89.0
-        pel_y = 6.2
-        sb("pelvis", torso_rx, pull_L * 2.5, pull_L * 3.5, (pull_L * 0.03, (pel_y - 43.84) / 16.0, 0.0))
+        pel_y = 6.8
+        sb("pelvis", torso_rx, pull_L * 2.5, pull_L * 3.5, (pull_L * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
         sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, 0, pull_L * 4)
         sb("neck", -40); sb("head", -44, pull_L * 6); sb("jaw", 36 + abs(pull_L) * 10)
-        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, 26.56)
+        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, SH_DIST)
         wrx_chest = torso_rx - 3.0
         for pref, side, ph in (("L", -1, pull_L), ("R", 1, pull_R)):
             az = sh_z - 21.0 - 9.0 * ph
             ay = 2.0 + 2.4 * max(0.0, ph)
             ru, rl, wl = ik_2bone(az - sh_z, ay - sh_y, ARM_L1, ARM_L2, wrx_chest, +1)
-            sb(f"{pref}_upper_arm", ru, -side * 22.0)
-            sb(f"{pref}_forearm", rl, side * 10.0)
+            sb(f"{pref}_upper_arm", ru, 0.0, -side * 18.0)
+            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
             sb(f"{pref}_hand", -88.0 - wl)
             sb(f"{pref}_fingers", 10.0)
-            # Limp trailing crooked legs resting flush DOWN onto the dirt (world_rx ~82°!)
             sb(f"{pref}_thigh", -8.0 + 2.5 * ph, -side * 10.0)
-            sb(f"{pref}_shin", -2.0)
+            sb(f"{pref}_shin", 0.0)
             sb(f"{pref}_foot", -torso_rx + 8.0)
     add("ground_drag_crawl", 1.5, 14, True, p_drag_crawl)
 
-    # 29. spider_crouch_stalk — ultra-low predatory 4-point spider crouch (EXACT IK on Y=0!)
+    # 29. spider_crouch_stalk — ultra-low predatory 4-point spider crouch (EXACT IK on Y=0, clean rz!)
     def p_spider_crouch(t, sb):
         a = t * 2 * math.pi; s = math.sin(a)
         torso_rx = 66.0
         pel_y = 26.5
-        sb("pelvis", torso_rx, s * 3.5, s * 4.5, (s * 0.04, (pel_y - 43.84) / 16.0, 0.0))
+        sb("pelvis", torso_rx, s * 3.5, s * 4.5, (s * 0.04, (pel_y - PEL_Y0) / 16.0, 0.0))
         sb("spine_01", -2); sb("spine_02", -4); sb("chest", -4, 0, -s * 5)
         sb("neck", -30); sb("head", -28, -s * 8); sb("jaw", 26 + abs(s) * 8)
         wrx_chest = torso_rx - 10.0
-        sh_z, sh_y = torso_joint_world(pel_y, wrx_chest, 26.56)
-        hp_z, hp_y = torso_joint_world(pel_y, torso_rx, 0.16)
+        sh_z, sh_y = torso_joint_world(pel_y, wrx_chest, SH_DIST)
+        hp_z, hp_y = torso_joint_world(pel_y, torso_rx, HP_DIST)
         for pref, side, ph in (("L", -1, s), ("R", 1, -s)):
             swing_a = max(0.0, math.cos(a + (0.0 if side < 0 else math.pi)))
             az = sh_z - 12.0 - 7.5 * ph
             ay = 2.6 + 2.2 * swing_a
             ru, rl, wl = ik_2bone(az - sh_z, ay - sh_y, ARM_L1, ARM_L2, wrx_chest, +1)
-            sb(f"{pref}_upper_arm", ru, -side * 22.0)
-            sb(f"{pref}_forearm", rl, side * 10.0)
+            sb(f"{pref}_upper_arm", ru, 0.0, -side * 16.0)
+            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
             sb(f"{pref}_hand", -88.0 - wl)
             sb(f"{pref}_fingers", 8.0)
 
@@ -1359,8 +1537,8 @@ def build_all_34_bedrock_animations(geo):
             lz = hp_z + 8.5 + 6.5 * ph
             ly = 1.6 + 2.0 * swing_l
             lru, lrl, lwl = ik_2bone(lz - hp_z, ly - hp_y, LEG_L1, LEG_L2, torso_rx, -1)
-            sb(f"{pref}_thigh", lru, -side * 22.0)
-            sb(f"{pref}_shin", lrl, side * 8.0)
+            sb(f"{pref}_thigh", lru, -side * 18.0)
+            sb(f"{pref}_shin", max(0.0, lrl))
             sb(f"{pref}_foot", -lwl)
     add("spider_crouch_stalk", 1.4, 14, True, p_spider_crouch)
 
@@ -1397,8 +1575,8 @@ def build_all_34_bedrock_animations(geo):
         sb("neck", -24); sb("head", -24, s * 12); sb("jaw", 46)
         sb("L_thigh", -44 * s - 12); sb("L_shin", max(0, 58 * c) + 16); sb("L_foot", -8)
         sb("R_thigh",  44 * s - 12); sb("R_shin", max(0, -58 * c) + 16); sb("R_foot", -8)
-        sb("L_upper_arm", -88 + 38 * s, -24 - 12 * c); sb("L_forearm", -24 + 24 * c); sb("L_fingers", -50)
-        sb("R_upper_arm", -88 - 38 * s,  24 + 12 * c); sb("R_forearm", -24 - 24 * c); sb("R_fingers", -50)
+        sb("L_upper_arm", -86 + 34 * s, 0,  18 + 8 * c); sb("L_forearm", -26 - 18 * max(0.0, -c)); sb("L_fingers", -48)
+        sb("R_upper_arm", -86 - 34 * s, 0, -18 - 8 * c); sb("R_forearm", -26 - 18 * max(0.0,  c)); sb("R_fingers", -48)
     add("frenzy_lunge", 0.65, 10, True, p_frenzy)
 
     # 33. chest_rip_scream — spreads arms WIDE OUT howling silently at the sky!
@@ -1466,18 +1644,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.2 [Behavior]",
-            "description": "[v2.3.2] Реализм 1024px (кожа, вены, мокрые глаза, кости, кровь), гуще туман, одноразовая книга (п.12), звук скримера (п.13), 34 анимации.",
+            "name": "Crimson Stalker v2.3.3 [Behavior]",
+            "description": "[v2.3.3] Анатомическое тело без палок (плечи, бицепс, грудь, голени, сплошной череп), ровное плаванье кролем, фикс рук, 1024px, гуще туман, 34 анимации.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 2],
+            "version": [2, 3, 3],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 2]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 2], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 3]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 3], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 2]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 3]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1485,13 +1663,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.2 [Resources]",
-            "description": "[v2.3.2] 1024px реалистичный атлас (вены, кровь, кость, мокрые глаза с бликом), лопатки/сухожилия, гуще туман, 34 анимации, 9 твоих звуков.",
+            "name": "Crimson Stalker v2.3.3 [Resources]",
+            "description": "[v2.3.3] Анатомическая скульптура без палок (мышцы, рёбра, икры, единый череп), реализм 1024px, фикс плаванья и вывернутых рук, гуще туман.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 2],
+            "version": [2, 3, 3],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 2]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 3]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
