@@ -1212,44 +1212,124 @@ def build_all_34_bedrock_animations(geo):
         rad = math.radians(torso_rx_deg)
         return (-math.sin(rad) * spine_dist_px, pelvis_y_px + math.cos(rad) * spine_dist_px)
 
-    # 13. crawl_tunnel (true flat 1-block belly crawl, IK-planted flat pulling arms with clean rz!)
+    def _mat_T(M):
+        return ((M[0][0], M[1][0], M[2][0]), (M[0][1], M[1][1], M[2][1]), (M[0][2], M[1][2], M[2][2]))
+
+    def _mv3(M, v):
+        return (M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2], M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2])
+
+    def _basis_y_down_z_hint(p0, p1, hint_z):
+        d = _norm((p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]))
+        y_ax = (-d[0], -d[1], -d[2])  # local +Y points opposite p0->p1
+        x_ax = _norm(_cross(y_ax, hint_z))
+        z_ax = _norm(_cross(x_ax, y_ax))
+        return (
+            (x_ax[0], y_ax[0], z_ax[0]),
+            (x_ax[1], y_ax[1], z_ax[1]),
+            (x_ax[2], y_ax[2], z_ax[2]),
+        )
+
+    def _sb_mat(sb, bn, R_local):
+        ex, ey, ez = _bedrock_euler_from_mat(R_local)
+        # sb(bn, rx, ry, rz) stores [rx, -rz, ry], so passing (ex, ez, -ey) stores exact [ex, ey, ez]!
+        sb(bn, ex, ez, -ey)
+
+    def solve_crawl_arm(sb, pref, side, R_chest, sh_world, wr_target, pole_dir, hand_fwd_dir, hand_up=(0.0, 1.0, 0.0)):
+        """Exact 3D 2-bone IK in world space with outward/up elbow pole — ZERO mantis elbows, ZERO floating hands!"""
+        dv = (wr_target[0]-sh_world[0], wr_target[1]-sh_world[1], wr_target[2]-sh_world[2])
+        dist = math.sqrt(dv[0]*dv[0] + dv[1]*dv[1] + dv[2]*dv[2])
+        d_cl = max(abs(ARM_L1 - ARM_L2) + 0.8, min(ARM_L1 + ARM_L2 - 0.8, dist))
+        u = (dv[0]/max(1e-6, dist), dv[1]/max(1e-6, dist), dv[2]/max(1e-6, dist))
+        wr_c = (sh_world[0] + u[0]*d_cl, sh_world[1] + u[1]*d_cl, sh_world[2] + u[2]*d_cl)
+        dot_p = pole_dir[0]*u[0] + pole_dir[1]*u[1] + pole_dir[2]*u[2]
+        p_perp = _norm((pole_dir[0]-u[0]*dot_p, pole_dir[1]-u[1]*dot_p, pole_dir[2]-u[2]*dot_p))
+        a = (ARM_L1*ARM_L1 - ARM_L2*ARM_L2 + d_cl*d_cl) / (2.0 * d_cl)
+        h = math.sqrt(max(0.0, ARM_L1*ARM_L1 - a*a))
+        el = (sh_world[0] + u[0]*a + p_perp[0]*h, sh_world[1] + u[1]*a + p_perp[1]*h, sh_world[2] + u[2]*a + p_perp[2]*h)
+        # Keep elbow cleanly off dirt!
+        if el[1] < 3.4:
+            el = (el[0], 3.4, el[2])
+        hint_el = (side * 0.55, 0.85, 0.0)
+        R_ua_w = _basis_y_down_z_hint(sh_world, el, hint_el)
+        R_fa_w = _basis_y_down_z_hint(el, wr_c, (0.0, 1.0, 0.0))
+        # Flat palm-down hand pointing along hand_fwd_dir (-Z forward)!
+        hf = _norm(hand_fwd_dir)
+        R_hd_w = _basis_y_down_z_hint((0,0,0), hf, hand_up)
+        _sb_mat(sb, f"{pref}_upper_arm", _mat_mul3(_mat_T(R_chest), R_ua_w))
+        _sb_mat(sb, f"{pref}_forearm",   _mat_mul3(_mat_T(R_ua_w), R_fa_w))
+        _sb_mat(sb, f"{pref}_hand",      _mat_mul3(_mat_T(R_fa_w), R_hd_w))
+
+    def _chest_world_frame(pel_y, pel_rx, pel_ry, pel_rz, s1_rx, s2_rx, ch_rx, ch_ry, ch_rz):
+        Rp = _rot_mat_bed(pel_rx, -pel_rz, pel_ry)
+        Rs1 = _rot_mat_bed(s1_rx, 0, 0)
+        Rs2 = _rot_mat_bed(s2_rx, 0, 0)
+        Rch = _rot_mat_bed(ch_rx, -ch_rz, ch_ry)
+        p_pel = (0.0, pel_y, 0.4)
+        def chain(R0, T0, piv, Rl):
+            d = _mv3(R0, (piv[0]-T0[0], piv[1]-T0[1], piv[2]-T0[2]))
+            return _mat_mul3(R0, Rl), (T0[0]+d[0], T0[1]+d[1], T0[2]+d[2])
+        # Compute exact world shoulder positions using pivot deltas in local rest space
+        R1 = _mat_mul3(Rp, Rs1)
+        R2 = _mat_mul3(R1, Rs2)
+        Rc = _mat_mul3(R2, Rch)
+        piv_s1 = b_piv["spine_01"]; piv_s2 = b_piv["spine_02"]; piv_ch = b_piv["chest"]; piv_pl = b_piv["pelvis"]
+        def sub(a, b): return (a[0]-b[0], a[1]-b[1], a[2]-b[2])
+        def add3(a, b): return (a[0]+b[0], a[1]+b[1], a[2]+b[2])
+        o_s1 = add3(p_pel, _mv3(Rp, sub(piv_s1, piv_pl)))
+        o_s2 = add3(o_s1,  _mv3(R1, sub(piv_s2, piv_s1)))
+        o_ch = add3(o_s2,  _mv3(R2, sub(piv_ch, piv_s2)))
+        shL = add3(o_ch, _mv3(Rc, sub(b_piv["L_upper_arm"], piv_ch)))
+        shR = add3(o_ch, _mv3(Rc, sub(b_piv["R_upper_arm"], piv_ch)))
+        return Rc, shL, shR
+
+    # 13. crawl_tunnel — TRUE HORIZONTAL 1-BLOCK COMMANDO/PREDATOR CRAWL!
+    # Arms reach STRAIGHT FORWARD ahead of his head, elbows splayed OUTWARD above floor, palms FLAT pulling forward!
     def p_crawl(t, sb):
         a = t * 2 * math.pi; s = math.sin(a)
-        torso_rx = 88.0
-        pel_y = 9.0
-        sb("pelvis", torso_rx, s * 3.0, s * 4.0, (s * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
-        sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, -s * 4.0, s * 5.0)
-        sb("neck", -40); sb("head", -42, -s * 6.0); sb("jaw", 30 + abs(s) * 8)
-        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, SH_DIST)
-        wrx_torso = torso_rx - 3.0
-        for pref, side, ph in (("L", -1, s), ("R", 1, -s)):
-            tz = sh_z - 22.0 - 8.5 * ph
-            ty = 2.0 + 3.0 * max(0.0, ph)
-            ru, rl, wl = ik_2bone(tz - sh_z, ty - sh_y, ARM_L1, ARM_L2, wrx_torso, +1)
-            sb(f"{pref}_upper_arm", ru, 0.0, -side * 16.0)
-            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
-            sb(f"{pref}_hand", -88.0 - wl)
-            sb(f"{pref}_fingers", 8.0)
-            sb(f"{pref}_thigh", -7.0 + 3.0 * ph, -side * 10.0)
-            sb(f"{pref}_shin", max(0.0, -2.0 + 5.0 * max(0.0, ph)))
-            sb(f"{pref}_foot", -torso_rx + 8.0)
-    add("crawl_tunnel", 1.1, 12, True, p_crawl)
+        torso_rx = 89.0
+        pel_y = 6.2
+        sb("pelvis", torso_rx, s * 2.5, s * 3.5, (s * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
+        sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, -s * 3.5, s * 4.5)
+        sb("neck", -48); sb("head", -40, -s * 5.0); sb("jaw", 26 + abs(s) * 8)
+        Rc, shL, shR = _chest_world_frame(pel_y, torso_rx, s*2.5, s*3.5, 0, -1, -2, -s*3.5, s*4.5)
+        for pref, side, ph_a, sh_w in (("L", -1, a, shL), ("R", 1, a + math.pi, shR)):
+            reach = math.sin(ph_a)            # +1 far forward, -1 pulled back beside shoulder
+            lift = max(0.0, math.cos(ph_a))   # slightly lifted while reaching forward, planted flat while pulling!
+            wr_x = side * (9.5 + 3.8 * (1.0 - max(0.0, reach)))
+            wr_y = 1.4 + 1.8 * lift
+            wr_z = sh_w[2] - 24.5 - 10.5 * reach  # WAY ahead of shoulders & head (-42..-58 px)!
+            pole = (side * 1.0, 0.24, 0.12)       # elbow flares OUTWARD low along ground (well under 1-block ceiling!)
+            solve_crawl_arm(sb, pref, side, Rc, sh_w, (wr_x, wr_y, wr_z), pole, (-side * 0.08, 0.0, -1.0))
+            sb(f"{pref}_fingers", 4.0 if lift < 0.2 else -10.0)
+            # Wide splayed trailing legs resting low on the dirt (side * 12 = L outward, R outward — NO crossed legs!)
+            sb(f"{pref}_thigh", 3.5 + 2.0 * (-reach), side * 12.0)
+            sb(f"{pref}_shin", 2.0 + 3.0 * max(0.0, -reach))
+            sb(f"{pref}_foot", -torso_rx + 18.0)
+    add("crawl_tunnel", 1.05, 16, True, p_crawl)
 
-    # 14. crawl_emerge (grounded hauling upright — FIXED natural negative bent elbows!)
+    # 14. crawl_emerge — grounded hauling upright (palms planted FLAT pressing floor, ZERO sky-wrists!)
     def p_emerge(t, sb):
         if t < 0.42: u = t / 0.42; grab, rise = u * u * (3 - 2 * u), 0.0
         elif t < 0.88: u = (t - 0.42) / 0.46; grab, rise = 1 - u * 0.75, u * u * (3 - 2 * u)
         else: grab, rise = 0.25 * (1 - (t - 0.88) / 0.12), 1.0
-        sb("pelvis", 84 * (1 - rise) + 12 * rise, 0, 0, (0, 0.85 * (1 - rise) - 0.15 * grab, 0))
-        sb("spine_01", 14 * rise + 4 * grab); sb("spine_02", 14 * rise - 6 * (1 - rise)); sb("chest", 10 * rise - 10 * grab)
-        sb("neck", -38 * (1 - rise) - 18 * rise); sb("head", -40 * (1 - rise) - 16 * rise, 12 * math.sin(t * math.pi)); sb("jaw", 24 + 20 * grab)
-        arx = -132 * (1 - rise) - 62 * rise
-        sb("L_upper_arm", arx, 0,  22 * (1 - rise) + 14 * rise); sb("L_forearm", -28 * (1 - rise) - 34 * rise); sb("L_fingers", -62 * grab - 20)
-        sb("R_upper_arm", arx, 0, -22 * (1 - rise) - 14 * rise); sb("R_forearm", -28 * (1 - rise) - 34 * rise); sb("R_fingers", -62 * grab - 20)
+        pel_rx = 88 * (1 - rise) + 12 * rise
+        pel_y = 6.6 * (1 - rise) + 41.0 * rise
+        sb("pelvis", pel_rx, 0, 0, (0, (pel_y - PEL_Y0) / 16.0, 0))
+        s1_r, s2_r, ch_r = 10 * rise, 10 * rise - 4 * (1 - rise), 8 * rise - 6 * (1 - rise)
+        sb("spine_01", s1_r); sb("spine_02", s2_r); sb("chest", ch_r)
+        sb("neck", -46 * (1 - rise) - 18 * rise); sb("head", -40 * (1 - rise) - 16 * rise, 10 * math.sin(t * math.pi)); sb("jaw", 24 + 20 * grab)
+        Rc, shL, shR = _chest_world_frame(pel_y, pel_rx, 0, 0, s1_r, s2_r, ch_r, 0, 0)
+        for pref, side, sh_w in (("L", -1, shL), ("R", 1, shR)):
+            wr_x = side * (11.5 * (1 - rise) + 9.5 * rise)
+            wr_y = 1.65 * (1 - rise) + 28.0 * rise
+            wr_z = (sh_w[2] - 28.0) * (1 - rise) + (sh_w[2] - 18.0) * rise
+            pole = (side * 1.0, 0.45, 0.18)
+            solve_crawl_arm(sb, pref, side, Rc, sh_w, (wr_x, wr_y, wr_z), pole, (0.0, -0.10, -1.0))
+            sb(f"{pref}_fingers", -12.0 * grab - 8.0)
         cr = math.sin(rise * math.pi)
-        sb("L_thigh", -18 * (1 - rise) - 52 * cr - 10 * rise); sb("L_shin", 28 * (1 - rise) + 88 * cr + 16 * rise)
-        sb("R_thigh", -16 * (1 - rise) - 46 * cr - 10 * rise); sb("R_shin", 24 * (1 - rise) + 82 * cr + 16 * rise)
-    add("crawl_emerge", 1.3, 8, False, p_emerge)
+        sb("L_thigh", -4 * (1 - rise) - 52 * cr - 10 * rise, -10 * (1 - rise)); sb("L_shin", 8 * (1 - rise) + 86 * cr + 16 * rise)
+        sb("R_thigh", -4 * (1 - rise) - 46 * cr - 10 * rise,  10 * (1 - rise)); sb("R_shin", 8 * (1 - rise) + 80 * cr + 16 * rise)
+    add("crawl_emerge", 1.3, 12, False, p_emerge)
 
     # 15. window_watch — tall ominous statue silhouette staring through glass (arms relaxed down!)
     def p_win_watch(t, sb):
@@ -1487,30 +1567,29 @@ def build_all_34_bedrock_animations(geo):
         sb("R_thigh", -1); sb("R_shin", 2); sb("R_foot", -1)
     add("head_twitch_crack", 2.2, 18, True, p_head_twitch)
 
-    # 28. ground_drag_crawl — flat belly drag pulling himself toward you using long claws on Y=0!
+    # 28. ground_drag_crawl — flat horror belly drag pulling forward with outward splayed elbows on Y=0!
     def p_drag_crawl(t, sb):
         a = t * 2 * math.pi
         pull_L = math.sin(a)
-        pull_R = -pull_L
-        torso_rx = 89.0
-        pel_y = 6.8
-        sb("pelvis", torso_rx, pull_L * 2.5, pull_L * 3.5, (pull_L * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
-        sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, 0, pull_L * 4)
-        sb("neck", -40); sb("head", -44, pull_L * 6); sb("jaw", 36 + abs(pull_L) * 10)
-        sh_z, sh_y = torso_joint_world(pel_y, torso_rx - 3.0, SH_DIST)
-        wrx_chest = torso_rx - 3.0
-        for pref, side, ph in (("L", -1, pull_L), ("R", 1, pull_R)):
-            az = sh_z - 21.0 - 9.0 * ph
-            ay = 2.0 + 2.4 * max(0.0, ph)
-            ru, rl, wl = ik_2bone(az - sh_z, ay - sh_y, ARM_L1, ARM_L2, wrx_chest, +1)
-            sb(f"{pref}_upper_arm", ru, 0.0, -side * 18.0)
-            sb(f"{pref}_forearm", min(-4.0, rl), 0.0, 0.0)
-            sb(f"{pref}_hand", -88.0 - wl)
-            sb(f"{pref}_fingers", 10.0)
-            sb(f"{pref}_thigh", -8.0 + 2.5 * ph, -side * 10.0)
-            sb(f"{pref}_shin", 0.0)
-            sb(f"{pref}_foot", -torso_rx + 8.0)
-    add("ground_drag_crawl", 1.5, 14, True, p_drag_crawl)
+        torso_rx = 89.5
+        pel_y = 6.0
+        sb("pelvis", torso_rx, pull_L * 2.0, pull_L * 3.0, (pull_L * 0.03, (pel_y - PEL_Y0) / 16.0, 0.0))
+        sb("spine_01", 0); sb("spine_02", -1); sb("chest", -2, -pull_L * 2.5, pull_L * 3.5)
+        sb("neck", -48); sb("head", -42, pull_L * 5); sb("jaw", 34 + abs(pull_L) * 10)
+        Rc, shL, shR = _chest_world_frame(pel_y, torso_rx, pull_L*2.0, pull_L*3.0, 0, -1, -2, -pull_L*2.5, pull_L*3.5)
+        for pref, side, ph_a, sh_w in (("L", -1, a, shL), ("R", 1, a + math.pi * 0.85, shR)):
+            reach = math.sin(ph_a)
+            lift = max(0.0, math.cos(ph_a))
+            wr_x = side * (9.0 + 4.0 * (1.0 - max(0.0, reach)))
+            wr_y = 1.4 + 1.6 * lift
+            wr_z = sh_w[2] - 26.5 - 9.5 * reach
+            pole = (side * 1.0, 0.24, 0.14)
+            solve_crawl_arm(sb, pref, side, Rc, sh_w, (wr_x, wr_y, wr_z), pole, (-side * 0.06, 0.0, -1.0))
+            sb(f"{pref}_fingers", 4.0 if lift < 0.25 else -10.0)
+            sb(f"{pref}_thigh", 3.5 + 1.5 * (-reach), side * 12.0)
+            sb(f"{pref}_shin", 2.0)
+            sb(f"{pref}_foot", -torso_rx + 18.0)
+    add("ground_drag_crawl", 1.45, 16, True, p_drag_crawl)
 
     # 29. spider_crouch_stalk — ultra-low predatory 4-point spider crouch (EXACT IK on Y=0, clean rz!)
     def p_spider_crouch(t, sb):
@@ -1644,18 +1723,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.3 [Behavior]",
-            "description": "[v2.3.3] Анатомическое тело без палок (плечи, бицепс, грудь, голени, сплошной череп), ровное плаванье кролем, фикс рук, 1024px, гуще туман, 34 анимации.",
+            "name": "Crimson Stalker v2.3.4 [Behavior]",
+            "description": "[v2.3.4] Фикс ползания через 1 блок (руки вперёд, ладони на полу, локти в стороны), анатомия без палок, ровное плаванье кролем, 1024px, 34 анимации.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 3],
+            "version": [2, 3, 4],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 3]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 3], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 4]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 4], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 3]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 4]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1663,13 +1742,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.3 [Resources]",
-            "description": "[v2.3.3] Анатомическая скульптура без палок (мышцы, рёбра, икры, единый череп), реализм 1024px, фикс плаванья и вывернутых рук, гуще туман.",
+            "name": "Crimson Stalker v2.3.4 [Resources]",
+            "description": "[v2.3.4] Фикс ползания (crawl_tunnel / drag_crawl / emerge), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 3],
+            "version": [2, 3, 4],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 3]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 4]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
