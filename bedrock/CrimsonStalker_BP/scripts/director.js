@@ -395,8 +395,8 @@ export function tickDirector(stalkerList) {
 
         let cd = cooldowns.get(pid);
         if (cd === undefined) {
-          // Generous initial suspenseful calm before the very first unexpected appearance!
-          cd = randInt(75, 125);
+          // Suspenseful calm before the first unexpected appearance (slightly livelier in v2.3.5)
+          cd = randInt(50, 88);
           cooldowns.set(pid, cd);
           continue;
         }
@@ -405,7 +405,7 @@ export function tickDirector(stalkerList) {
           continue;
         }
         if (nearby.length > 0) {
-          cooldowns.set(pid, isNight ? 24 : 34);
+          cooldowns.set(pid, isNight ? 18 : 26);
           continue;
         }
 
@@ -417,30 +417,30 @@ export function tickDirector(stalkerList) {
         let spawned = false;
         if (isNight || nearHouse) {
           const roll = Math.random();
-          // Rare, eerie, mostly unexpected appearances instead of constant chase spam!
-          if (roll < 0.24) spawned = trySpawnUnexpectedSpot(dim, player, true);
-          else if (roll < 0.44) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.62) spawned = trySpawnCornerPeek(dim, player) || trySpawnUnexpectedSpot(dim, player, false);
-          else if (roll < 0.76) spawned = trySpawnHorrorVariant(dim, player, true);
-          else if (roll < 0.87) spawned = trySpawnStareTrigger(dim, player);
-          else if (roll < 0.94) spawned = trySpawnAggressiveHunt(dim, player);
+          // Unexpected eerie appearances, slightly more active without spam
+          if (roll < 0.25) spawned = trySpawnUnexpectedSpot(dim, player, true);
+          else if (roll < 0.43) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.59) spawned = trySpawnCornerPeek(dim, player) || trySpawnUnexpectedSpot(dim, player, false);
+          else if (roll < 0.75) spawned = trySpawnHorrorVariant(dim, player, true);
+          else if (roll < 0.86) spawned = trySpawnStareTrigger(dim, player);
+          else if (roll < 0.95) spawned = trySpawnAggressiveHunt(dim, player);
           else spawned = trySpawnDistantWave(dim, player);
           if (spawned) seenCounts.set(pid, seen + 1);
-          cooldowns.set(pid, spawned ? (Math.random() < 0.15 ? randInt(28, 45) : randInt(62, 130)) : 18);
+          cooldowns.set(pid, spawned ? (Math.random() < 0.22 ? randInt(20, 36) : randInt(44, 95)) : 12);
         } else {
           const roll = Math.random();
-          if (roll < 0.28) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 2);
-          else if (roll < 0.50) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
-          else if (roll < 0.66) spawned = trySpawnCornerPeek(dim, player);
+          if (roll < 0.28) spawned = trySpawnUnexpectedSpot(dim, player, isMorning && seen >= 1);
+          else if (roll < 0.49) spawned = trySpawnTreeEncounter(dim, player) || trySpawnCornerPeek(dim, player);
+          else if (roll < 0.65) spawned = trySpawnCornerPeek(dim, player);
           else if (roll < 0.79) spawned = trySpawnHorrorVariant(dim, player, false);
-          else if (roll < 0.88) spawned = trySpawnDistantWave(dim, player);
-          else if (roll < 0.95) spawned = trySpawnStareTrigger(dim, player);
+          else if (roll < 0.87) spawned = trySpawnDistantWave(dim, player);
+          else if (roll < 0.94) spawned = trySpawnStareTrigger(dim, player);
           else spawned = trySpawnStalkBehind(dim, player);
           if (spawned) seenCounts.set(pid, seen + 1);
           const nextCd = isMorning
-            ? Math.random() < 0.12 ? randInt(38, 60) : randInt(75, 155)
-            : Math.random() < 0.12 ? randInt(50, 78) : randInt(105, 215);
-          cooldowns.set(pid, spawned ? nextCd : 24);
+            ? Math.random() < 0.18 ? randInt(28, 46) : randInt(55, 115)
+            : Math.random() < 0.18 ? randInt(38, 60) : randInt(76, 152);
+          cooldowns.set(pid, spawned ? nextCd : 16);
         }
       } catch {
         // isolate per-player error

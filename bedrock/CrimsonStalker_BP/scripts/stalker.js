@@ -737,8 +737,8 @@ function tickSingleStalker(entity) {
           const roll = Math.random();
           if (tree && roll < 0.4) {
             startHidingBehindTree(entity, data, tree, player, dim);
-          } else if ((isNight && dist < 30 && roll < 0.78) || (!isNight && dist < 16 && roll < 0.35)) {
-            applyState(entity, data, roll < 0.32 ? STATE_FRENZY_LUNGE : STATE_CHASING);
+          } else if ((isNight && dist < 32 && roll < 0.82) || (!isNight && dist < 18 && roll < 0.44)) {
+            applyState(entity, data, roll < 0.35 ? STATE_FRENZY_LUNGE : STATE_CHASING);
           } else if (!isNight && roll < 0.3 && dist > 16) {
             applyState(entity, data, Math.random() < 0.5 ? STATE_BECKON : STATE_WAVING_FAR);
           } else {
@@ -754,7 +754,7 @@ function tickSingleStalker(entity) {
         } else {
           try { entity.triggerEvent("hs:to_stalk"); } catch {}
         }
-        if (isNight && dist < 22 && Math.random() < 0.04) {
+        if (isNight && dist < 24 && Math.random() < 0.055) {
           applyState(entity, data, Math.random() < 0.35 ? STATE_CHEST_SCREAM : STATE_CHASING);
           return;
         }
@@ -777,7 +777,7 @@ function tickSingleStalker(entity) {
         const roll = Math.random();
         if (tree && looked && data.hideRepeek < 2 && roll < 0.55) {
           startHidingBehindTree(entity, data, tree, player, dim);
-        } else if ((isNight || roll < 0.22) && dist < 13 && roll < 0.38) {
+        } else if ((isNight || roll < 0.28) && dist < 14 && roll < 0.44) {
           applyState(entity, data, Math.random() < 0.45 ? STATE_CHEST_SCREAM : STATE_CHASING);
         } else {
           triggerVanish(entity, data, player.location);

@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Crimson Stalker v2.3.4 [Resources]",
-    "description": "[v2.3.4] Фикс ползания (crawl_tunnel / drag_crawl / emerge), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
+    "name": "Crimson Stalker v2.3.5 [Resources]",
+    "description": "[v2.3.5] Чуть активнее + фикс ползания через 1 блок (руки вперёд, ладони на полу), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
     "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d204",
     "version": [
       2,
       3,
-      4
+      5
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         2,
         3,
-        4
+        5
       ]
     }
   ]

@@ -1723,18 +1723,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.4 [Behavior]",
-            "description": "[v2.3.4] Фикс ползания через 1 блок (руки вперёд, ладони на полу, локти в стороны), анатомия без палок, ровное плаванье кролем, 1024px, 34 анимации.",
+            "name": "Crimson Stalker v2.3.5 [Behavior]",
+            "description": "[v2.3.5] Чуть активнее (неожиданные спавны чаще без спама), фикс ползания через 1 блок, анатомия без палок, ровное плаванье кролем, 1024px, 34 анимации.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 4],
+            "version": [2, 3, 5],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 4]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 4], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 5]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 5], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 4]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 5]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1742,13 +1742,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.4 [Resources]",
-            "description": "[v2.3.4] Фикс ползания (crawl_tunnel / drag_crawl / emerge), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
+            "name": "Crimson Stalker v2.3.5 [Resources]",
+            "description": "[v2.3.5] Чуть активнее + фикс ползания через 1 блок (руки вперёд, ладони на полу), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 4],
+            "version": [2, 3, 5],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 4]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 5]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
