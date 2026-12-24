@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Crimson Stalker v2.3.7 [Behavior]",
+    "description": "[v2.3.7] Новая модель по референсу: гладкий округлый бледно-розоватый череп без угловатых блоков, чёрные глазницы с круглыми глазами и точками-зрачками, окровавленная пасть с острыми игольчатыми клыками.",
+    "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d201",
+    "version": [
+      2,
+      3,
+      7
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      40
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d202",
+      "version": [
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d203",
+      "version": [
+        2,
+        3,
+        7
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7f3e9b41-2d6a-48c4-b175-3e8a4c92d204",
+      "version": [
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "1.15.0"
+    }
+  ]
+}

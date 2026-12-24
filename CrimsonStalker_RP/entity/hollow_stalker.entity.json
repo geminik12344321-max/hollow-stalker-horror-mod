@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hollowstalker:hollow_stalker",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/hollow_stalker"
+      },
+      "geometry": {
+        "default": "geometry.hollow_stalker"
+      },
+      "animations": {
+        "idle": "animation.hollow_stalker.idle",
+        "stalk_walk": "animation.hollow_stalker.stalk_walk",
+        "chase_run": "animation.hollow_stalker.chase_run",
+        "peek_left": "animation.hollow_stalker.peek_left",
+        "peek_right": "animation.hollow_stalker.peek_right",
+        "retreat_vanish": "animation.hollow_stalker.retreat_vanish",
+        "wave_far": "animation.hollow_stalker.wave_far",
+        "door_bang": "animation.hollow_stalker.door_bang",
+        "trapdoor_open": "animation.hollow_stalker.trapdoor_open",
+        "climb_ladder": "animation.hollow_stalker.climb_ladder",
+        "climb_blocks": "animation.hollow_stalker.climb_blocks",
+        "attack": "animation.hollow_stalker.attack",
+        "crawl_tunnel": "animation.hollow_stalker.crawl_tunnel",
+        "crawl_emerge": "animation.hollow_stalker.crawl_emerge",
+        "window_watch": "animation.hollow_stalker.window_watch",
+        "tree_peek_wave_left": "animation.hollow_stalker.tree_peek_wave_left",
+        "tree_peek_wave_right": "animation.hollow_stalker.tree_peek_wave_right",
+        "tree_hide": "animation.hollow_stalker.tree_hide",
+        "quadruped_sprint": "animation.hollow_stalker.quadruped_sprint",
+        "squeeze_through": "animation.hollow_stalker.squeeze_through",
+        "window_break_enter": "animation.hollow_stalker.window_break_enter",
+        "water_sprint": "animation.hollow_stalker.water_sprint",
+        "water_reach": "animation.hollow_stalker.water_reach",
+        "swim_chase": "animation.hollow_stalker.swim_chase",
+        "bed_door_open": "animation.hollow_stalker.bed_door_open",
+        "decapitate_kill": "animation.hollow_stalker.decapitate_kill",
+        "head_twitch_crack": "animation.hollow_stalker.head_twitch_crack",
+        "ground_drag_crawl": "animation.hollow_stalker.ground_drag_crawl",
+        "spider_crouch_stalk": "animation.hollow_stalker.spider_crouch_stalk",
+        "sky_reach_beckon": "animation.hollow_stalker.sky_reach_beckon",
+        "door_frame_slump": "animation.hollow_stalker.door_frame_slump",
+        "frenzy_lunge": "animation.hollow_stalker.frenzy_lunge",
+        "chest_rip_scream": "animation.hollow_stalker.chest_rip_scream",
+        "jerky_stutter_walk": "animation.hollow_stalker.jerky_stutter_walk",
+        "ctrl": "controller.animation.hollow_stalker.main"
+      },
+      "scripts": {
+        "animate": [
+          "ctrl"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.hollow_stalker"
+      ],
+      "spawn_egg": {
+        "base_color": "#1A0505",
+        "overlay_color": "#8A0A0A"
+      }
+    }
+  }
+}

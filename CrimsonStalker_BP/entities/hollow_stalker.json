@@ -1,0 +1,302 @@
+{
+  "format_version": "1.20.80",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "hollowstalker:hollow_stalker",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "hollowstalker:state": {
+          "type": "int",
+          "range": [
+            0,
+            35
+          ],
+          "default": 1,
+          "client_sync": true
+        },
+        "hollowstalker:vanish": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "hollowstalker:dims_standing": {
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 1.72
+        }
+      },
+      "hollowstalker:dims_squeeze": {
+        "minecraft:collision_box": {
+          "width": 0.38,
+          "height": 1.6
+        }
+      },
+      "hollowstalker:dims_quad": {
+        "minecraft:collision_box": {
+          "width": 0.5,
+          "height": 1.05
+        }
+      },
+      "hollowstalker:dims_crawl": {
+        "minecraft:collision_box": {
+          "width": 0.48,
+          "height": 0.72
+        }
+      },
+      "hs:ai_frozen": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      },
+      "hs:ai_stalk": {
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:jump.static": {},
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "within_radius": 96.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 96.0
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.0,
+          "track_target": true
+        }
+      },
+      "hs:ai_chase": {
+        "minecraft:movement": {
+          "value": 0.42
+        },
+        "minecraft:jump.static": {},
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "within_radius": 96.0,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 96.0
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.0,
+          "track_target": true
+        }
+      },
+      "hs:ai_quad": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "hollow_stalker",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 1.72
+      },
+      "minecraft:health": {
+        "value": 9999,
+        "max": 9999
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": false
+          }
+        ]
+      },
+      "minecraft:follow_range": {
+        "value": 96,
+        "max": 96
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:can_climb": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_water": false,
+        "avoid_damage_blocks": true,
+        "can_pass_doors": false,
+        "can_open_doors": false,
+        "can_break_doors": false,
+        "avoid_portals": true,
+        "can_walk": true
+      },
+      "minecraft:attack": {
+        "damage": 0
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:persistent": {}
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "hs:ai_frozen"
+          ]
+        }
+      },
+      "hs:to_stalk": {
+        "remove": {
+          "component_groups": [
+            "hs:ai_chase",
+            "hs:ai_quad",
+            "hs:ai_frozen"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hs:ai_stalk"
+          ]
+        }
+      },
+      "hs:to_chase": {
+        "remove": {
+          "component_groups": [
+            "hs:ai_stalk",
+            "hs:ai_quad",
+            "hs:ai_frozen"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hs:ai_chase"
+          ]
+        }
+      },
+      "hs:to_quad": {
+        "remove": {
+          "component_groups": [
+            "hs:ai_stalk",
+            "hs:ai_chase",
+            "hs:ai_frozen"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hs:ai_quad"
+          ]
+        }
+      },
+      "hs:to_frozen": {
+        "remove": {
+          "component_groups": [
+            "hs:ai_stalk",
+            "hs:ai_chase",
+            "hs:ai_quad"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hs:ai_frozen"
+          ]
+        }
+      },
+      "hollowstalker:set_standing": {
+        "remove": {
+          "component_groups": [
+            "hollowstalker:dims_squeeze",
+            "hollowstalker:dims_quad",
+            "hollowstalker:dims_crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hollowstalker:dims_standing"
+          ]
+        }
+      },
+      "hollowstalker:set_squeeze": {
+        "remove": {
+          "component_groups": [
+            "hollowstalker:dims_standing",
+            "hollowstalker:dims_quad",
+            "hollowstalker:dims_crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hollowstalker:dims_squeeze"
+          ]
+        }
+      },
+      "hollowstalker:set_quad": {
+        "remove": {
+          "component_groups": [
+            "hollowstalker:dims_standing",
+            "hollowstalker:dims_squeeze",
+            "hollowstalker:dims_crawl"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hollowstalker:dims_quad"
+          ]
+        }
+      },
+      "hollowstalker:set_crawl": {
+        "remove": {
+          "component_groups": [
+            "hollowstalker:dims_standing",
+            "hollowstalker:dims_squeeze",
+            "hollowstalker:dims_quad"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "hollowstalker:dims_crawl"
+          ]
+        }
+      }
+    }
+  }
+}

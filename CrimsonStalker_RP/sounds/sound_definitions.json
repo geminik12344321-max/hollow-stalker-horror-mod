@@ -1,0 +1,93 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "hollowstalker.approach_1": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/approach_1",
+          "volume": 0.95,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.approach_2": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/approach_2",
+          "volume": 0.95,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.approach_3": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/approach_3",
+          "volume": 0.95,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.approach_4": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/approach_4",
+          "volume": 0.95,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.approach_5": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/approach_5",
+          "volume": 0.95,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.gameplay_ambient": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/gameplay_ambient_1",
+          "volume": 0.55,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.door_bang": {
+      "category": "hostile",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/door_bang",
+          "volume": 1.4
+        }
+      ]
+    },
+    "hollowstalker.book_i_see_you": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/book_i_see_you",
+          "volume": 1.0,
+          "stream": true
+        }
+      ]
+    },
+    "hollowstalker.screamer_jump": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/hollowstalker/screamer_jump",
+          "volume": 1.4
+        }
+      ]
+    }
+  }
+}

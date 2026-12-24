@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "hollowstalker",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "hollowstalker_blood_splatter": {
+      "textures": "textures/blocks/blood_splatter"
+    },
+    "hollowstalker_blood_trail": {
+      "textures": "textures/blocks/blood_trail"
+    },
+    "hollowstalker_blood_pool": {
+      "textures": "textures/blocks/blood_pool"
+    }
+  }
+}
