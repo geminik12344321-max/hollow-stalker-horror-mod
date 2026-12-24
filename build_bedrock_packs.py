@@ -774,7 +774,7 @@ def build_stalker_geo():
     # Both ends bury cleanly inside upper chest & skull base (ZERO sticking-out pegs!)
     # ============================================================
     neck_cubes = [
-        joint_cube((0.0, 78.6, -2.50), (0.0, 69.8, 0.35), 2.28, 2.38, "corpse_skin", rounded=False, front_tile="neck_front"),
+        joint_cube((0.0, 78.4, -2.15), (0.0, 69.8, 0.35), 2.24, 2.30, "corpse_skin", rounded=False, front_tile="neck_front"),
     ]
     bones.append({"name": "neck", "parent": "chest", "pivot": [0.0, 70.8, 0.1], "cubes": neck_cubes})
 
@@ -797,41 +797,46 @@ def build_stalker_geo():
         flat_panel(-1.02, 82.52, -5.42, 1.40, 1.18, "eye_horror", rot=[0, 0,  2]),
         flat_panel( 1.02, 82.58, -5.42, 1.44, 1.22, "eye_horror", rot=[0, 0, -2]),
 
-        # --- CLEAN FLUSH TAPERED CHEEK WALLS (blood-stained dark edges — ZERO white hanging side tabs!) ---
-        cube(-1.66, 79.25, -3.55, 0.68, 2.20, 2.15, "jaw_skin", rot=[0, 0, -8]),
-        cube( 1.66, 79.25, -3.55, 0.68, 2.20, 2.15, "jaw_skin", rot=[0, 0,  8]),
+        # --- CLEAN FLUSH TAPERED CHEEK WALLS (tucked cleanly behind upper side fangs!) ---
+        cube(-1.68, 79.35, -3.35, 0.68, 2.15, 2.25, "jaw_skin", rot=[0, 0, -6]),
+        cube( 1.68, 79.35, -3.35, 0.68, 2.15, 2.25, "jaw_skin", rot=[0, 0,  6]),
 
-        # --- DEEP PITCH-BLACK ORAL CAVITY (recessed cleanly BEHIND upper & lower razor fangs!) ---
-        cube( 0.00, 78.65, -3.00, 3.10, 3.40, 2.10, "void_black"),
+        # --- RECESSED PITCH-BLACK DEEP THROAT (hides neck completely, stays behind open lower fangs!) ---
+        cube( 0.00, 79.15, -2.85, 2.85, 4.10, 1.95, "void_black"),
 
-        # --- 3D CURVED WIDE UPPER RAZOR-SHARP NEEDLE FANG ARCH (FRONT + SIDE CURVES!) ---
-        flat_panel( 0.00, 79.02, -5.24, 3.02, 1.32, "fangs_arch"),
-        flat_panel(-1.52, 79.08, -4.64, 1.32, 1.10, "fangs_arch", rot=[0, -58, 0]),
-        flat_panel( 1.52, 79.08, -4.64, 1.32, 1.10, "fangs_arch", rot=[0,  58, 0]),
+        # --- 3D CURVED WIDE UPPER RAZOR-SHARP NEEDLE FANG ARCH (FRONT + FULL SIDE JAW ROWS!) ---
+        flat_panel( 0.00, 78.90, -5.28, 3.04, 1.42, "fangs_arch"),
+        flat_panel(-1.54, 78.98, -4.45, 1.65, 1.24, "fangs_arch", rot=[0, -82, 0]),
+        flat_panel( 1.54, 78.98, -4.45, 1.65, 1.24, "fangs_arch", rot=[0,  82, 0]),
     ]
     bones.append({"name": "head", "parent": "neck", "pivot": [0.0, 77.8, -2.55], "cubes": head_cubes})
 
     # ============================================================
-    # CLEAN UNIFIED BLOOD-SMEARED LOWER JAW + PROUD LOWER RAZOR-SHARP FANGS!
-    # Lower fangs sit cleanly ABOVE lower lip so 100% of every fang shows EVEN at 46° wide scream!
+    # SOLID ANATOMICAL 3D LOWER JAW + MASSIVE RAZOR-SHARP LOWER FANGS!
+    # True rear TMJ hinge pivot [0, 78.20, -2.15]: opens DOWNWARD into a massive gaping
+    # predator maw (NEVER swings back into neck or void_black!), keeping 100% of the
+    # blood-smeared lower mandible and BOTH front + side razor fangs crystal-clear!
     # ============================================================
     jaw_cubes = [
-        # Single clean tapered blood-smeared lower lip & chin (front at z=-5.04 so lower fangs at z=-5.22 stay 100% clear!)
-        cube( 0.00, 76.78, -4.58, 3.22, 1.18, 0.92, "jaw_skin", rot=[5, 0, 0]),
-        # Clean smooth chin underside closing the oval cleanly
-        cube( 0.00, 76.26, -3.96, 2.55, 0.66, 2.02, "jaw_skin", top_tile="void_black"),
-        # Flush sleek cheek-to-jaw hinge bars strictly tucked behind fangs
-        cube(-1.46, 77.95, -3.85, 0.64, 1.95, 1.90, "jaw_skin", rot=[6, 0, -10]),
-        cube( 1.46, 77.95, -3.85, 0.64, 1.95, 1.90, "jaw_skin", rot=[6, 0,  10]),
-        # Stretched dark wet blood-sinew mouth-corner tendons visible when jaw unhinges wide!
-        cube(-1.38, 78.55, -4.50, 0.16, 2.35, 0.16, "black_claws", rot=[4, 0, -5]),
-        cube( 1.38, 78.55, -4.50, 0.16, 2.35, 0.16, "black_claws", rot=[4, 0,  5]),
-        # 3D CURVED WIDE LOWER RAZOR-SHARP NEEDLE FANG ARCH (PROUD AT z=-5.22 — 100% CLEAR EVEN AT 46° WIDE SCREAM!)
-        flat_panel( 0.00, 78.02, -5.22, 2.88, 1.30, "fangs_arch", rot=_rot_lower_fang(0.0, rx_deg=-6.0), raw_rot=True),
-        flat_panel(-1.44, 78.08, -4.62, 1.26, 1.08, "fangs_arch", rot=_rot_lower_fang(-58.0, rx_deg=-4.0), raw_rot=True),
-        flat_panel( 1.44, 78.08, -4.62, 1.26, 1.08, "fangs_arch", rot=_rot_lower_fang( 58.0, rx_deg=-4.0), raw_rot=True),
+        # Solid blood-smeared front chin & lower lip (front face at z=-5.30, top at y=77.26!)
+        cube( 0.00, 76.60, -4.85, 3.30, 1.32, 0.90, "jaw_skin"),
+        # Full-depth solid lower mandible floor connecting chin cleanly back to TMJ hinge (top well below fangs!)
+        cube( 0.00, 76.22, -3.55, 2.85, 0.72, 2.75, "jaw_skin", top_tile="void_black"),
+        # Solid left & right curved jawbone walls running full length from chin to rear TMJ hinge!
+        cube(-1.54, 76.85, -3.55, 0.68, 1.22, 2.95, "jaw_skin"),
+        cube( 1.54, 76.85, -3.55, 0.68, 1.22, 2.95, "jaw_skin"),
+        # Rear ascending jawbone hinges tucked seamlessly up into skull base
+        cube(-1.56, 77.95, -2.55, 0.66, 2.05, 1.15, "jaw_skin"),
+        cube( 1.56, 77.95, -2.55, 0.66, 2.05, 1.15, "jaw_skin"),
+        # Stretched dark wet blood-sinew mouth-corner tendons visible inside wide-open jaw!
+        cube(-1.38, 78.20, -3.75, 0.18, 2.35, 0.18, "black_claws", rot=[8, 0, -4]),
+        cube( 1.38, 78.20, -3.75, 0.18, 2.35, 0.18, "black_claws", rot=[8, 0,  4]),
+        # MASSIVE 3D CURVED LOWER RAZOR-SHARP NEEDLE FANG ARCH (PROUD ABOVE LOWER LIP — 100% VISIBLE AT 0°..50°!)
+        flat_panel( 0.00, 77.78, -5.24, 2.94, 1.40, "fangs_arch", rot=_rot_lower_fang(0.0, rx_deg=0.0), raw_rot=True),
+        flat_panel(-1.50, 77.82, -4.40, 1.65, 1.22, "fangs_arch", rot=_rot_lower_fang(-82.0, rx_deg=0.0), raw_rot=True),
+        flat_panel( 1.50, 77.82, -4.40, 1.65, 1.22, "fangs_arch", rot=_rot_lower_fang( 82.0, rx_deg=0.0), raw_rot=True),
     ]
-    bones.append({"name": "jaw", "parent": "head", "pivot": [0.0, 79.4, -3.45], "cubes": jaw_cubes})
+    bones.append({"name": "jaw", "parent": "head", "pivot": [0.0, 78.20, -2.15], "cubes": jaw_cubes})
 
     # ============================================================
     # SLEEK, CLEAN, ORGANICALLY TAPERED LONG ARMS & BLOODIED CLAWED HANDS
@@ -1802,18 +1807,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.7 [Behavior]",
-            "description": "[v2.3.7] Новая модель по референсу: гладкий округлый бледно-розоватый череп без угловатых блоков, чёрные глазницы с круглыми глазами и точками-зрачками, окровавленная пасть с острыми игольчатыми клыками.",
+            "name": "Crimson Stalker v2.3.8 [Behavior]",
+            "description": "[v2.3.8] Полная исправленная нижняя челюсть с задним шарниром и крупными 3D-рядами острых клыков (чётко видна и в стойке, и при широко открытой пасти в погоне/крике/четвереньках).",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 7],
+            "version": [2, 3, 8],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 7]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 7], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 8]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 8], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 7]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 8]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1821,13 +1826,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.7 [Resources]",
-            "description": "[v2.3.7] Новая модель по референсу: округлый лысый череп, бледная окровавленная кожа, чёрные впадины глаз с точками-зрачками, 3D ряды острых клыков, сглаженное тело и конечности, 34 анимации.",
+            "name": "Crimson Stalker v2.3.8 [Resources]",
+            "description": "[v2.3.8] Полноценная нижняя челюсть с острыми игольчатыми клыками (верхний, нижний и боковые ряды не уходят в шею при раскрытии пасти), модель по референсу, 34 анимации.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 7],
+            "version": [2, 3, 8],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 7]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 8]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
