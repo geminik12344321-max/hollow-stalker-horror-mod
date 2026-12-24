@@ -56,48 +56,58 @@ def write_text(path, text):
         f.write(text)
 
 # ============================================================
-# 1. PHOTOREALISTIC 1024x1024 HORROR ENTITY ATLAS (4x4 grid of 256x256 tiles!)
-# Vectorized NumPy multi-octave FBM, branching capillaries, wet glossy specular sheen,
-# coagulated dried blood vs fresh arterial drips, cracked decayed bone & bloodshot wet eyes!
+# 1. PHOTOREALISTIC 1024x1024 ANALOG-HORROR ENTITY ATLAS (RGBA with alpha-cutouts!)
+# Warm-dead pale corpse parchment face seamlessly blending into skull sides (NO black box borders!),
+# alpha-cutout curved almond eyes with dilated pitch-black pupils, recessed crooked decayed human
+# dental arches, wet mouth sinews, smooth limb darkening gradient & starved hunched ribcage!
 # ============================================================
 TILE_UV = {
-    "face_front":     (4,   4,   248, 248),  # (0,0) realistic flayed wet crimson skull face front
-    "crimson_face":   (260, 4,   248, 248),  # (1,0) raw glistening clotted crimson skull tissue
-    "socket_dark":    (516, 4,   248, 248),  # (2,0) bruised purple-black necrotic orbital hollow
-    "eyeball_sclera": (772, 4,   248, 248),  # (3,0) wet bloodshot staring human eyeball + glint
-    "void_black":     (4,   260, 248, 248),  # (0,1) pitch-black throat abyss / void pupil
-    "exposed_bone":   (260, 260, 248, 248),  # (1,1) cracked decayed marrow bone & blood smears
-    "body_flesh":     (516, 260, 248, 248),  # (2,1) livor-mortis striated corpse flesh & tendons
-    "rotting_core":   (772, 260, 248, 248),  # (3,1) glistening torn arterial visceral core
-    "bloody_claws":   (4,   516, 248, 248),  # (0,2) obsidian keratin tipped in fresh wet blood
-    "stained_teeth":  (260, 516, 248, 248),  # (1,2) bloody root -> decayed yellow-ivory razor tip
-    "jaw_front":      (516, 516, 248, 248),  # (2,2) stretched torn chin skin + dripping blood
-    "cheek_sinew":    (772, 516, 248, 248),  # (3,2) shredded wet muscle fibers & pale fascia
-    "dark_flesh":     (4,   772, 248, 248),  # (0,3) deep bruised maroon inner muscle / waist / hollows
-    "pale_tendon":    (260, 772, 248, 248),  # (1,3) taut glistening pinkish-ivory tendons & ligaments
+    "face_front":     (4,   4,   504, 504),  # (0..512, 0..512) 512px sculpted pale corpse face (seamless edges!)
+    "eye_horror":     (516, 4,   248, 248),  # (2,0) ALPHA-CUTOUT curved almond dilated-pupil bloodshot eye
+    "skull_skin":     (772, 4,   248, 248),  # (3,0) seamless pale mottled corpse-parchment skull skin
+    "torso_front":    (516, 260, 248, 248),  # (2,1) starved hunched ribcage skin + dark sunken sternum
+    "torso_back":     (772, 260, 248, 248),  # (3,1) hunched spine vertebrae & sharp scapula hollows
+    "corpse_skin":    (4,   516, 248, 248),  # (0,2) smooth mottled warm-dead rotting corpse skin (NO stripes!)
+    "limb_grad":      (260, 516, 248, 248),  # (1,2) smooth corpse_skin -> necrotic soot-black dried blood gradient
+    "abdomen_skin":   (516, 516, 248, 248),  # (2,2) hollow concave starved belly skin (NO duplicated wounds!)
+    "decayed_bone":   (772, 516, 248, 248),  # (3,2) grimy soot-and-blood-stained weathered dark bone
+    "void_black":     (4,   772, 248, 248),  # (0,3) pitch-black throat abyss
+    "jaw_skin":       (260, 772, 248, 248),  # (1,3) seamless pale corpse chin/jaw skin with subtle dried blood
+    "teeth_arch":     (516, 772, 248, 248),  # (2,3) ALPHA-CUTOUT realistic small crooked stained human teeth row!
+    "black_claws":    (772, 772, 248, 248),  # (3,3) frostbitten blackened hands/fingers crusted in dark blood
 }
+# Backwards-compatible aliases for chest_hand.geo.json
+TILE_UV["body_flesh"]   = TILE_UV["corpse_skin"]
+TILE_UV["bloody_claws"] = TILE_UV["black_claws"]
 
-def per_face_uv(tile_name, front_tile=None):
+def per_face_uv(tile_name, front_tile=None, back_tile=None, side_tile=None, top_tile=None):
     u, v, w, h = TILE_UV[tile_name]
     face = {"uv": [u, v], "uv_size": [w, h]}
     out = {k: dict(face) for k in ("north", "south", "east", "west", "up", "down")}
+    if side_tile is not None:
+        su, sv, sw, sh = TILE_UV[side_tile]
+        for k in ("east", "west"):
+            out[k] = {"uv": [su, sv], "uv_size": [sw, sh]}
     if front_tile is not None:
         fu, fv, fw, fh = TILE_UV[front_tile]
         out["north"] = {"uv": [fu, fv], "uv_size": [fw, fh]}
+    if back_tile is not None:
+        bu, bv, bw, bh = TILE_UV[back_tile]
+        out["south"] = {"uv": [bu, bv], "uv_size": [bw, bh]}
+    if top_tile is not None:
+        tu, tv, tw, th = TILE_UV[top_tile]
+        out["up"] = {"uv": [tu, tv], "uv_size": [tw, th]}
     return out
 
 def generate_entity_atlas(out_path):
     import numpy as np
-    TS = 256
-    W, H = TS * 4, TS * 4
+    W, H = 1024, 1024
     atlas = np.zeros((H, W, 4), dtype=np.uint8)
     atlas[..., 3] = 255
 
     def vnoise(xs, ys, scale, seed):
-        fx = xs / scale
-        fy = ys / scale
-        ix = np.floor(fx).astype(np.int64)
-        iy = np.floor(fy).astype(np.int64)
+        fx = xs / scale; fy = ys / scale
+        ix = np.floor(fx).astype(np.int64); iy = np.floor(fy).astype(np.int64)
         tx = fx - ix; tx = tx * tx * (3.0 - 2.0 * tx)
         ty = fy - iy; ty = ty * ty * (3.0 - 2.0 * ty)
         def h(gx, gy):
@@ -107,176 +117,303 @@ def generate_entity_atlas(out_path):
         v00 = h(ix, iy); v10 = h(ix + 1, iy); v01 = h(ix, iy + 1); v11 = h(ix + 1, iy + 1)
         return (v00 + (v10 - v00) * tx) + ((v01 + (v11 - v01) * tx) - (v00 + (v10 - v00) * tx)) * ty
 
-    def fbm(xs, ys, seed):
-        return (vnoise(xs, ys, 54.0, seed) * 0.42
-                + vnoise(xs, ys, 24.0, seed + 17) * 0.27
-                + vnoise(xs, ys, 10.5, seed + 41) * 0.17
-                + vnoise(xs, ys, 4.5,  seed + 73) * 0.09
-                + vnoise(xs, ys, 2.0,  seed + 109) * 0.05)
+    def fbm(xs, ys, seed, base_s=54.0):
+        return (vnoise(xs, ys, base_s, seed) * 0.42
+                + vnoise(xs, ys, base_s * 0.44, seed + 17) * 0.27
+                + vnoise(xs, ys, base_s * 0.19, seed + 41) * 0.17
+                + vnoise(xs, ys, base_s * 0.08, seed + 73) * 0.09
+                + vnoise(xs, ys, base_s * 0.037, seed + 109) * 0.05)
 
+    def shade_height(hf, lx=-0.12, ly=-0.46, lz=0.88, strength=11.0):
+        gy_g, gx_g = np.gradient(hf)
+        nx = -gx_g * strength; ny = -gy_g * strength; nz = np.ones_like(hf)
+        nl = np.sqrt(nx * nx + ny * ny + nz * nz)
+        return np.clip((nx * lx + ny * ly + nz * lz) / nl, 0.20, 1.28)
+
+    def put_rect(ox, oy, sz, r, g, b, a=None):
+        atlas[oy:oy + sz, ox:ox + sz, 0] = np.clip(r, 0, 255).astype(np.uint8)
+        atlas[oy:oy + sz, ox:ox + sz, 1] = np.clip(g, 0, 255).astype(np.uint8)
+        atlas[oy:oy + sz, ox:ox + sz, 2] = np.clip(b, 0, 255).astype(np.uint8)
+        if a is not None:
+            atlas[oy:oy + sz, ox:ox + sz, 3] = np.clip(a, 0, 255).astype(np.uint8)
+
+    # ============================================================
+    # (0, 0) 512x512 face_front: UNCANNY PALE DECAYING HUMAN CORPSE FACE
+    # Seamless edge tone matching skull_skin (ZERO harsh black box borders!),
+    # softly recessed dark orbital cavities, gaunt cheekbones, nose & stretched blood-stained smile!
+    # ============================================================
+    F = 512
+    fx, fy = np.meshgrid(np.arange(F, dtype=np.float32), np.arange(F, dtype=np.float32))
+    fu = fx / (F - 1.0); fv = fy / (F - 1.0)
+    fn1 = fbm(fx, fy, 11, 96.0)
+    fn2 = fbm(fx * 1.9, fy * 1.4, 31, 48.0)
+    fn3 = vnoise(fx, fy, 3.0, 57)
+
+    # Anatomical heightfield H(u,v) — warm-dead gaunt skull relief
+    hf = np.zeros_like(fu)
+    # High gaunt forehead + heavy furrowed brow arch casting shadow down into sockets
+    hf += 0.36 * np.exp(-(((fu - 0.50) / 0.42) ** 2 + ((fv - 0.18) / 0.18) ** 2))
+    hf += 0.38 * np.exp(-(((fu - 0.50) / 0.40) ** 2 + ((fv - 0.31) / 0.052) ** 2))
+    # Deep concave orbital eye sockets (asymmetric: right socket slightly higher & wider!)
+    hf -= 0.98 * np.exp(-(((fu - 0.295) / 0.145) ** 2 + ((fv - 0.455) / 0.105) ** 2))
+    hf -= 1.02 * np.exp(-(((fu - 0.705) / 0.155) ** 2 + ((fv - 0.440) / 0.112) ** 2))
+    # Sharp emaciated zygomatic cheekbones + deeply sucked-in hollow cheeks below
+    hf += 0.42 * np.exp(-(((fu - 0.21) / 0.12) ** 2 + ((fv - 0.60) / 0.070) ** 2))
+    hf += 0.42 * np.exp(-(((fu - 0.79) / 0.12) ** 2 + ((fv - 0.59) / 0.070) ** 2))
+    hf -= 0.50 * np.exp(-(((fu - 0.20) / 0.12) ** 2 + ((fv - 0.78) / 0.14) ** 2))
+    hf -= 0.50 * np.exp(-(((fu - 0.80) / 0.12) ** 2 + ((fv - 0.78) / 0.14) ** 2))
+    # Thin gaunt nasal bridge & pinched dark hollow nostrils
+    hf += 0.46 * np.exp(-(((fu - 0.50) / 0.048) ** 2 + ((fv - 0.54) / 0.14) ** 2))
+    hf += 0.28 * np.exp(-(((fu - 0.50) / 0.068) ** 2 + ((fv - 0.67) / 0.045) ** 2))
+    hf -= 0.55 * np.exp(-(((fu - 0.445) / 0.026) ** 2 + ((fv - 0.705) / 0.025) ** 2))
+    hf -= 0.55 * np.exp(-(((fu - 0.555) / 0.026) ** 2 + ((fv - 0.705) / 0.025) ** 2))
+    # Subtle horizontal anxiety wrinkles & furrowed glabella crease
+    wr = np.sin(fv * 86.0 + fn1 * 2.8) * np.exp(-(((fu - 0.50) / 0.34) ** 2)) * ((fv > 0.08) & (fv < 0.28))
+    hf += 0.028 * wr
+    hf -= 0.16 * np.exp(-(((fu - 0.50) / 0.022) ** 2 + ((fv - 0.34) / 0.055) ** 2))
+    hf += 0.055 * (fn1 - 0.5) + 0.022 * (fn2 - 0.5)
+
+    lit = shade_height(hf, lx=-0.10, ly=-0.46, lz=0.88, strength=13.5)
+    # Warm-dead rotting parchment-flesh base (matches skull_skin ~128,116,108 at edges — NO cement grey!)
+    mottle = (fn1 - 0.5) * 28.0 + (fn2 - 0.5) * 16.0
+    vein = np.clip(1.0 - np.abs(np.sin(fx * 0.048 + fn1 * 7.0) * np.cos(fy * 0.042 - fn2 * 5.8)) * 5.4, 0.0, 1.0)
+    r = (140.0 + mottle - vein * 22.0) * lit
+    g = (126.0 + mottle * 0.90 - vein * 22.0) * lit
+    b = (116.0 + mottle * 0.85 - vein * 15.0) * lit
+
+    # Soft subtle temple/jaw shading (NEVER drops to pitch black at borders -> seamless 3D head!)
+    edge_d = np.hypot((fu - 0.50) / 0.56, (fv - 0.46) / 0.62)
+    soft_ao = np.clip(1.0 - np.maximum(0.0, edge_d - 0.65) * 0.58, 0.55, 1.0)
+    r *= soft_ao; g *= soft_ao; b *= soft_ao
+
+    # Deep organically airbrushed bruised necrotic orbital hollows (wider & deeper Kubrick stare!)
+    for ex, ey, erx, ery in ((0.295, 0.455, 0.185, 0.145), (0.705, 0.440, 0.195, 0.152)):
+        d = np.hypot((fu - ex) / erx, (fv - ey) / ery)
+        bruise = np.clip(1.0 - d * 0.58, 0.0, 1.0) ** 1.5
+        pit = np.clip(1.0 - d * 0.92, 0.0, 1.0); pit = pit * pit * (3.0 - 2.0 * pit)
+        r = r * (1.0 - 0.52 * bruise) + 22.0 * bruise
+        g = g * (1.0 - 0.65 * bruise) + 12.0 * bruise
+        b = b * (1.0 - 0.60 * bruise) + 16.0 * bruise
+        r *= (1.0 - 0.96 * pit); g *= (1.0 - 0.97 * pit); b *= (1.0 - 0.96 * pit)
+        # Faint dark coagulated ichor/blood tears seeping from eye sockets
+        for tx_o, tw in ((-0.025, 0.006), (0.020, 0.008)):
+            td = np.abs(fu - (ex + tx_o + (fn2 - 0.5) * 0.024))
+            drip = np.clip(1.0 - td / tw, 0.0, 1.0) * ((fv > ey + 0.08) & (fv < 0.80)) * np.clip(1.0 - (fv - ey) * 1.7, 0.0, 1.0) * (0.45 + 0.55 * fn1)
+            r = r * (1.0 - drip * 0.60) + 26.0 * drip
+            g = g * (1.0 - drip * 0.84) + 6.0 * drip
+            b = b * (1.0 - drip * 0.82) + 7.0 * drip
+
+    # Soft curved gaunt nasolabial cheek hollows running organically from nostrils toward jaw
+    for sgn in (-1.0, 1.0):
+        t_f = np.clip((fv - 0.64) / 0.30, 0.0, 1.0)
+        fold_u = 0.50 + sgn * (0.10 + 0.21 * (t_f ** 0.78))
+        fd = np.abs(fu - fold_u)
+        fold_s = np.clip(1.0 - fd / 0.048, 0.0, 1.0) ** 1.6 * ((fv > 0.65) & (fv < 0.94)) * (0.65 + 0.35 * fn1)
+        r *= (1.0 - 0.26 * fold_s); g *= (1.0 - 0.30 * fold_s); b *= (1.0 - 0.29 * fold_s)
+
+    # Pinched dark nostrils & subtle mottled cracked dried-blood darkening at mouth edge (NO solid red lipstick bar!)
+    for nx_p in (0.445, 0.555):
+        nd = np.hypot((fu - nx_p) / 0.028, (fv - 0.695) / 0.026)
+        npit = np.clip(1.0 - nd, 0.0, 1.0) ** 1.4
+        r *= (1.0 - 0.92 * npit); g *= (1.0 - 0.93 * npit); b *= (1.0 - 0.92 * npit)
+    lip_mottle = np.clip((fv - 0.84 + (fn2 - 0.5) * 0.09) / 0.14, 0.0, 1.0) * np.exp(-(((fu - 0.50) / 0.42) ** 4))
+    r = r * (1.0 - lip_mottle * 0.52) + 28.0 * lip_mottle
+    g = g * (1.0 - lip_mottle * 0.72) + 10.0 * lip_mottle
+    b = b * (1.0 - lip_mottle * 0.70) + 10.0 * lip_mottle
+
+    grit = 0.91 + 0.15 * fn3
+    put_rect(0, 0, F, r * grit, g * grit, b * grit)
+
+    # Standard 256x256 tiles
+    TS = 256
     gx, gy = np.meshgrid(np.arange(TS, dtype=np.float32), np.arange(TS, dtype=np.float32))
-    u = gx / (TS - 1.0)
-    v = gy / (TS - 1.0)
+    u = gx / (TS - 1.0); v = gy / (TS - 1.0)
+    def put_tile(tx, ty, r_, g_, b_, a_=None):
+        put_rect(tx * TS, ty * TS, TS, r_, g_, b_, a_)
 
-    def put_tile(tx, ty, r, g, b):
-        ox, oy = tx * TS, ty * TS
-        atlas[oy:oy + TS, ox:ox + TS, 0] = np.clip(r, 0, 255).astype(np.uint8)
-        atlas[oy:oy + TS, ox:ox + TS, 1] = np.clip(g, 0, 255).astype(np.uint8)
-        atlas[oy:oy + TS, ox:ox + TS, 2] = np.clip(b, 0, 255).astype(np.uint8)
-
-    # (0,0) face_front: photorealistic wet flayed crimson horror skull
-    n = fbm(gx, gy, 11); n2 = fbm(gx * 1.8, gy * 1.2, 31); n3 = vnoise(gx, gy, 3.0, 57)
-    vein = np.abs(np.sin(gx * 0.09 + n * 6.5) * np.cos(gy * 0.07 - n2 * 5.2))
-    cap = np.clip(1.0 - vein * 4.4, 0.0, 1.0)
-    muscle = np.sin((u - 0.5) * 58.0 + n * 4.5) * 0.5 + 0.5
-    wet = np.clip((n2 - 0.58) * 3.8, 0.0, 1.0) * (0.4 + 0.6 * muscle)
-    r = 42.0 + n * 78.0 + muscle * 20.0 - cap * 30.0 + wet * 48.0
-    g = 5.0 + n * 10.0 - cap * 4.0 + wet * 14.0
-    b = 6.0 + n * 10.0 - cap * 3.0 + wet * 16.0
-    # Subtle bruised necrotic darkening around oval silhouette & temples
-    oval = np.hypot((u - 0.5) / 0.46, (v - 0.50) / 0.52)
-    vig = np.clip(1.0 - np.maximum(0.0, oval - 0.36) * 1.50, 0.0, 1.0)
-    r *= (0.12 + 0.88 * vig); g *= (0.09 + 0.91 * vig); b *= (0.12 + 0.88 * vig)
-    # Realistic fine horizontal skin wrinkles + glabella frown
-    wr = np.exp(-((np.sin(v * 64.0 + n * 2.2)) ** 2) * 12.0) * np.exp(-((u - 0.5) / 0.32) ** 2) * ((v > 0.08) & (v < 0.30))
-    r *= (1.0 - 0.48 * wr); g *= (1.0 - 0.56 * wr); b *= (1.0 - 0.52 * wr)
-    # Pale bone-tension highlights on gaunt cheekbones & nasal ridge
-    cheek_hi = np.exp(-((np.abs(u - 0.5) - 0.29) / 0.09) ** 2) * np.exp(-((v - 0.61) / 0.075) ** 2)
-    r += cheek_hi * 62.0; g += cheek_hi * 18.0; b += cheek_hi * 15.0
-    # Deep hollowed black-bruised sockets + realistic glistening blood tears!
-    for ex, ey in ((0.28, 0.40), (0.72, 0.39)):
-        d = np.hypot((u - ex) / 0.21, (v - ey) / 0.20)
-        sock = np.clip(1.0 - d, 0.0, 1.0); sock = sock * sock * (3.0 - 2.0 * sock)
-        r *= (1.0 - 0.97 * sock); g *= (1.0 - 0.98 * sock); b *= (1.0 - 0.96 * sock)
-        for tx_o in (-0.06, -0.01, 0.05, 0.09):
-            td = np.abs(u - (ex + tx_o + (n2 - 0.5) * 0.025))
-            drip = np.clip(1.0 - td / 0.014, 0.0, 1.0) * ((v > ey + 0.07) & (v < 0.93)) * np.clip(1.0 - (v - ey) * 0.65, 0.0, 1.0)
-            r = r * (1.0 - drip * 0.65) + (18.0 + wet * 42.0) * drip
-            g *= (1.0 - drip * 0.92); b *= (1.0 - drip * 0.90)
-    # Pores/micro-grit & deep mouth shadow
-    m_sock = np.clip(1.0 - np.hypot((u - 0.5) / 0.36, (v - 0.89) / 0.24), 0.0, 1.0)
-    r *= (1.0 - 0.95 * m_sock); g *= (1.0 - 0.96 * m_sock); b *= (1.0 - 0.96 * m_sock)
-    grit = 0.90 + 0.16 * n3
-    put_tile(0, 0, r * grit, g * grit, b * grit)
-
-    # (1,0) crimson_face: wet glistening raw flayed skull flesh & branching capillaries
-    n = fbm(gx, gy, 23); n2 = fbm(gx * 2.1, gy * 1.4, 47); n3 = vnoise(gx, gy, 2.5, 83)
-    vein = np.abs(np.sin(gx * 0.10 + n * 7.2) * np.cos(gy * 0.09 - n2 * 6.0))
-    cap = np.clip(1.0 - vein * 4.8, 0.0, 1.0)
-    fascia = np.clip((n2 - 0.68) * 5.0, 0.0, 1.0)
-    wet = np.clip((fbm(gx * 0.7, gy * 1.5, 91) - 0.56) * 3.2, 0.0, 1.0)
-    r = (44.0 + n * 74.0 - cap * 28.0 + fascia * 52.0 + wet * 38.0) * (0.88 + 0.20 * n3)
-    g = (5.0 + n * 10.0 - cap * 4.0 + fascia * 22.0 + wet * 10.0) * (0.88 + 0.20 * n3)
-    b = (6.0 + n * 11.0 - cap * 3.0 + fascia * 20.0 + wet * 12.0) * (0.88 + 0.20 * n3)
-    put_tile(1, 0, r, g, b)
-
-    # (2,0) socket_dark: bruised necrotic black-purple-crimson orbital hollow
-    n = fbm(gx, gy, 37); n2 = vnoise(gx, gy, 4.0, 61)
-    put_tile(2, 0, 14.0 + n * 24.0 + n2 * 6.0, 2.0 + n * 4.0, 5.0 + n * 7.0)
-
-    # (3,0) eyeball_sclera: PHOTOREALISTIC wet bloodshot staring human eyeball + glossy corneal glint!
-    # Preserves EXACT iconic pale staring wide eye + dark pupil!
-    n = fbm(gx, gy, 53); n2 = fbm(gx * 2.5, gy * 2.5, 79)
+    # (2,0) eye_horror: ALPHA-CUTOUT UNHINGED SANPAKU HUMAN EYE!
+    # Wide unblinking tense aperture, visible bloodshot white all around intense dark iris/pupil -> primal dread!
+    n = fbm(gx, gy, 53); n2 = fbm(gx * 2.4, gy * 2.4, 79)
     dx = (u - 0.5) * 2.0; dy = (v - 0.5) * 2.0
+    # Tense wide-open almond aperture (slight flat upper-lid tension for predatory Kubrick stare!)
+    lid_half_h = np.clip(0.88 * (1.0 - (dx / 0.95) ** 2), 0.0, 1.0) ** 0.68
+    almond_inside = (np.abs(dx) < 0.94) & (np.abs(dy + 0.03 * dx * dx) < lid_half_h)
+    lid_dist = np.abs(dy + 0.03 * dx * dx) / np.maximum(0.05, lid_half_h)
     rad = np.hypot(dx, dy)
     ang = np.arctan2(dy, dx)
-    # Branching bloodshot capillaries crawling radially from outer sclera edge!
-    v1 = np.abs(np.sin(ang * 14.0 + n * 5.8 + rad * 3.0))
-    v2 = np.abs(np.sin(ang * 23.0 - n2 * 6.4 + rad * 5.2))
-    cap = (np.clip(1.0 - v1 * 7.0, 0.0, 1.0) * 0.8 + np.clip(1.0 - v2 * 9.0, 0.0, 1.0) * 0.6)
-    blood_reach = np.clip((rad - 0.34) / 0.58, 0.0, 1.0) ** 1.15
-    blood = np.clip(cap * blood_reach * 1.45, 0.0, 1.0)
-    # Natural eyelid ambient occlusion darkening top/outer corners softly
-    lid_ao = np.clip((rad - 0.55) / 0.38, 0.0, 1.0) ** 1.55
-    top_ao = np.clip((-dy - 0.28) / 0.65, 0.0, 1.0) * 0.45
-    sclera = (232.0 - n * 22.0) * (1.0 - 0.78 * lid_ao) * (1.0 - top_ao)
-    r = sclera + blood * 55.0
-    g = sclera * 0.94 - blood * 145.0
-    b = sclera * 0.88 - blood * 148.0
-    # Bruised dark iris limbal ring + deep abyssal pupil (slightly asymmetric eerie stare!)
-    iris_d = np.hypot(dx + 0.04, dy - 0.02)
-    limbal = (iris_d >= 0.27) & (iris_d < 0.35)
-    r = np.where(limbal, 48.0 + n * 22.0, r)
-    g = np.where(limbal, 14.0 + n * 8.0, g)
-    b = np.where(limbal, 14.0 + n * 8.0, b)
-    pupil = iris_d < 0.27
-    r = np.where(pupil, 2.0, r); g = np.where(pupil, 1.0, g); b = np.where(pupil, 3.0, b)
-    # Crisp wet glassy corneal specular pinpoint highlight (makes eyes look ALIVE & terrifying!)
-    glint1 = np.exp(-((dx + 0.14) ** 2 + (dy + 0.14) ** 2) / 0.0028)
-    glint2 = np.exp(-((dx - 0.10) ** 2 + (dy - 0.10) ** 2) / 0.0009) * 0.55
-    glint = np.clip(glint1 + glint2, 0.0, 1.0) * (rad < 0.86)
-    r = r * (1.0 - glint) + 250.0 * glint
-    g = g * (1.0 - glint) + 248.0 * glint
-    b = b * (1.0 - glint) + 244.0 * glint
-    # Pitch-black outer crater blend
-    outside = rad > 0.92
-    r = np.where(outside, 2.0, r); g = np.where(outside, 1.0, g); b = np.where(outside, 2.0, b)
-    put_tile(3, 0, r, g, b)
+    # Fine branching bloodshot capillaries crawling inward from eye corners
+    v1 = np.abs(np.sin(ang * 13.0 + n * 5.2 + rad * 3.0))
+    v2 = np.abs(np.sin(ang * 21.0 - n2 * 6.0 + rad * 5.0))
+    blood = np.clip((np.clip(1.0 - v1 * 7.5, 0.0, 1.0) * 0.75 + np.clip(1.0 - v2 * 9.5, 0.0, 1.0) * 0.55)
+                    * np.clip((rad - 0.36) / 0.54, 0.0, 1.0) * 1.50, 0.0, 1.0)
+    # Heavy dark upper-eyelid shadow & bruised corner occlusion
+    edge_ao = np.clip((lid_dist - 0.60) / 0.40, 0.0, 1.0) ** 1.35
+    corner_ao = np.clip((np.abs(dx) - 0.58) / 0.36, 0.0, 1.0) ** 1.4
+    top_shadow = np.clip((-dy - 0.08) / 0.65, 0.0, 1.0) * 0.62
+    sclera = (224.0 - n * 24.0) * (1.0 - 0.72 * edge_ao) * (1.0 - 0.58 * corner_ao) * (1.0 - top_shadow)
+    r = sclera + blood * 48.0
+    g = sclera * 0.94 - blood * 126.0
+    b = sclera * 0.88 - blood * 130.0
+    # Unblinking intense dark iris (r=0.35..0.46) + dead pitch-black pupil (r=0.35), white visible around it!
+    iris_d = np.hypot((dx + 0.02) * 1.04, (dy + 0.04) * 1.08)
+    iris_ring = (iris_d >= 0.34) & (iris_d < 0.45)
+    iris_fib = np.sin(ang * 32.0 + n * 4.0) * 0.5 + 0.5
+    r = np.where(iris_ring, 36.0 + iris_fib * 24.0, r)
+    g = np.where(iris_ring, 26.0 + iris_fib * 18.0, g)
+    b = np.where(iris_ring, 22.0 + iris_fib * 16.0, b)
+    pupil = iris_d < 0.34
+    r = np.where(pupil, 2.0, r); g = np.where(pupil, 2.0, g); b = np.where(pupil, 3.0, b)
+    # ONE tiny razor-sharp cold wet corneal pinpoint glint
+    glint1 = np.exp(-((dx + 0.14) ** 2 + (dy + 0.14) ** 2) / 0.0020)
+    glint2 = np.exp(-((dx - 0.11) ** 2 + (dy - 0.10) ** 2) / 0.0006) * 0.30
+    glint = np.clip(glint1 + glint2, 0.0, 1.0)
+    r = r * (1.0 - glint) + 244.0 * glint
+    g = g * (1.0 - glint) + 246.0 * glint
+    b = b * (1.0 - glint) + 242.0 * glint
+    # Dark bruised lash/eyelid rim right inside alpha boundary, alpha=0 outside!
+    lash_rim = almond_inside & (lid_dist > 0.86)
+    r = np.where(lash_rim, 10.0, r); g = np.where(lash_rim, 7.0, g); b = np.where(lash_rim, 8.0, b)
+    eye_alpha = np.where(almond_inside, 255.0, 0.0)
+    put_tile(2, 0, r, g, b, eye_alpha)
 
-    # (0,1) void_black
-    put_tile(0, 1, np.full_like(u, 2.0), np.full_like(u, 1.0), np.full_like(u, 2.0))
+    # (3,0) skull_skin: seamless pale mottled warm-dead corpse parchment skin matching face_front edges!
+    n = fbm(gx, gy, 23); n2 = fbm(gx * 2.0, gy * 1.5, 47); n3 = vnoise(gx, gy, 2.8, 83)
+    vein = np.clip(1.0 - np.abs(np.sin(gx * 0.07 + n * 6.5) * np.cos(gy * 0.06 - n2 * 5.2)) * 5.2, 0.0, 1.0)
+    bruise = np.clip((n - 0.52) * 2.3, 0.0, 1.0)
+    base = (114.0 + n * 34.0 - bruise * 24.0 - vein * 16.0) * (0.89 + 0.17 * n3)
+    put_tile(3, 0, base * 1.06, base * 0.96, base * 0.89 + bruise * 4.0)
 
-    # (1,1) exposed_bone: realistic cracked porous decayed marrow ivory + dried blood stains
-    n = fbm(gx, gy, 67); n2 = vnoise(gx, gy, 2.2, 103); n3 = fbm(gx * 0.6, gy * 2.2, 113)
-    crack = np.clip(1.0 - np.abs(np.sin(gx * 0.06 + n * 8.0) - np.cos(gy * 0.08 - n * 6.0)) * 9.0, 0.0, 1.0) * 0.55
-    stain = np.clip((0.40 - n) * 2.5, 0.0, 1.0)
-    end_ao = np.clip((np.abs(u - 0.5) - 0.30) * 2.2, 0.0, 1.0) * 0.35
-    base = (158.0 + n * 42.0 - n2 * 18.0 + (n3 - 0.5) * 20.0) * (1.0 - end_ao) * (1.0 - crack * 0.65)
-    put_tile(1, 1, base - stain * 58.0, base * 0.87 - stain * 98.0, base * 0.74 - stain * 92.0)
-
-    # (2,1) body_flesh: realistic livor-mortis organic flayed muscle (softer organic bundles, no corduroy stripes!)
-    n = fbm(gx, gy, 97); n2 = fbm(gx * 1.6, gy * 0.48, 131); n3 = vnoise(gx, gy, 3.4, 151)
-    bundle = np.sin(u * 18.0 + n * 2.8) * 0.5 + 0.5
-    fiber = np.sin(u * 56.0 + n * 4.2) * 0.5 + 0.5
-    crevice = np.clip((0.22 - bundle) * 2.2, 0.0, 1.0)
-    tendon = np.clip((bundle - 0.84) * 3.0, 0.0, 1.0) * np.clip(n2 * 1.25, 0.0, 1.0)
-    bruise = np.clip((n - 0.52) * 2.6, 0.0, 1.0)
-    wet = np.clip((n2 - 0.66) * 3.8, 0.0, 1.0) * (0.4 + 0.6 * bundle)
-    joint_ao = np.clip((np.abs(v - 0.5) - 0.36) * 1.8, 0.0, 1.0)
-    r = (70.0 + n * 42.0 + bundle * 15.0 + fiber * 6.0 + tendon * 22.0 - bruise * 18.0 - crevice * 15.0 - joint_ao * 12.0 + wet * 32.0) * (0.88 + 0.20 * n3)
-    g = (17.0 + n * 14.0 + bundle * 5.0 + fiber * 2.0 + tendon * 14.0 - bruise * 9.0 - crevice * 6.0 - joint_ao * 5.0 + wet * 9.0) * (0.88 + 0.20 * n3)
-    b = (19.0 + n * 13.0 + bundle * 4.0 + fiber * 2.0 + tendon * 12.0 + bruise * 4.0 - crevice * 6.0 - joint_ao * 4.0 + wet * 10.0) * (0.88 + 0.20 * n3)
+    # (2,1) torso_front: STARVED CONCAVE RIBCAGE SKIN (NO bullet holes! Subtle gaunt ribs + dark hollow sternum + faint blood smears!)
+    n = fbm(gx, gy, 101); n2 = fbm(gx * 1.7, gy * 1.5, 113); n3 = vnoise(gx, gy, 2.8, 127)
+    thf = np.zeros_like(u)
+    for ry in (0.16, 0.30, 0.44, 0.58, 0.72, 0.85):
+        arc = ry + 0.075 * np.abs(u - 0.5)
+        rib_band = np.exp(-(((v - arc) / 0.035) ** 2)) * (1.0 - np.exp(-(((u - 0.5) / 0.06) ** 2))) * np.exp(-(((u - 0.5) / 0.49) ** 4))
+        thf += 0.46 * rib_band
+    thf -= 0.50 * np.exp(-(((u - 0.5) / 0.085) ** 2 + ((v - 0.50) / 0.38) ** 2))
+    thf += 0.38 * np.exp(-(((v - (0.07 + 0.06 * np.abs(u - 0.5))) / 0.032) ** 2)) * np.exp(-(((u - 0.5) / 0.46) ** 4))
+    thf += 0.07 * (n - 0.5)
+    tlit = shade_height(thf, lx=-0.10, ly=-0.46, lz=0.88, strength=11.5)
+    base = (80.0 + n * 28.0 - (1.0 - n2) * 14.0) * tlit * (0.89 + 0.17 * n3)
+    r = base * 1.07; g = base * 0.94; b = base * 0.87
+    # Subtle dark dried-blood smears dripping down from chin/mouth onto central sternum hollow
+    for sx_o, slen in ((0.44, 0.48), (0.51, 0.62), (0.57, 0.40)):
+        sd = np.abs(u - (sx_o + (n2 - 0.5) * 0.04))
+        st = np.clip(1.0 - sd / 0.022, 0.0, 1.0) * np.clip((slen - v) * 3.5, 0.0, 1.0) * (0.5 + 0.5 * n)
+        r = r * (1.0 - st * 0.62) + 34.0 * st
+        g = g * (1.0 - st * 0.86) + 6.0 * st
+        b = b * (1.0 - st * 0.84) + 7.0 * st
     put_tile(2, 1, r, g, b)
 
-    # (3,1) rotting_core: dark wet arterial torn visceral tissue
-    n = fbm(gx, gy, 163); n2 = fbm(gx * 2.0, gy * 2.0, 179)
-    wet = np.clip((n2 - 0.62) * 3.6, 0.0, 1.0)
-    clot = np.clip((0.38 - n) * 3.2, 0.0, 1.0)
-    put_tile(3, 1, 56.0 + n * 46.0 - clot * 32.0 + wet * 48.0, 5.0 + n * 9.0 + wet * 10.0, 6.0 + n * 9.0 + wet * 12.0)
+    # (3,1) torso_back: HUNCHED EMACIATED SPINE & WING-LIKE SHOULDER BLADE HOLLOWS
+    n = fbm(gx, gy, 137); n3 = vnoise(gx, gy, 3.0, 149)
+    bhf = np.zeros_like(u)
+    spine_bump = (np.sin(v * 38.0) * 0.5 + 0.5) * 0.60 + 0.40
+    bhf += 0.58 * spine_bump * np.exp(-(((u - 0.50) / 0.052) ** 2))
+    for scx in (0.27, 0.73):
+        bhf += 0.44 * np.exp(-(((u - scx) / 0.11) ** 2 + ((v - 0.28) / 0.17) ** 2))
+    bhf -= 0.34 * np.exp(-(((u - 0.50) / 0.19) ** 2 + ((v - 0.66) / 0.26) ** 2))
+    bhf += 0.08 * (n - 0.5)
+    blit = shade_height(bhf, lx=0.14, ly=-0.42, lz=0.89, strength=11.0)
+    base = (76.0 + n * 26.0) * blit * (0.89 + 0.17 * n3)
+    put_tile(3, 1, base * 1.06, base * 0.94, base * 0.87)
 
-    # (0,2) bloody_claws: obsidian keratin fading into glossy crusted wet blood tips
-    n = fbm(gx, gy, 191); tip = np.clip((v - 0.30) / 0.70, 0.0, 1.0)
-    gloss = np.clip(np.sin(u * 20.0 + n * 3.0) * 0.5 + 0.5, 0.0, 1.0) * tip
-    put_tile(0, 2, 24.0 + n * 16.0 + tip * 92.0 + gloss * 42.0, 8.0 + n * 7.0 - tip * 5.0 + gloss * 8.0, 9.0 + n * 7.0 - tip * 5.0 + gloss * 8.0)
+    # (0,2) corpse_skin: SMOOTH MOTTLED WARM-DEAD ROTTING CORPSE FLESH (NO cement grey, NO corduroy stripes!)
+    n = fbm(gx, gy, 97); n2 = fbm(gx * 1.4, gy * 0.6, 131); n3 = vnoise(gx, gy, 3.2, 151)
+    bruise = np.clip((n - 0.48) * 2.4, 0.0, 1.0)
+    vein = np.clip(1.0 - np.abs(np.sin(gx * 0.065 + n * 6.0) * np.cos(gy * 0.045 - n2 * 5.0)) * 5.4, 0.0, 1.0)
+    base = (82.0 + n * 30.0 - bruise * 22.0 - vein * 14.0) * (0.89 + 0.17 * n3)
+    put_tile(0, 2, base * 1.07, base * 0.95, base * 0.88 + bruise * 4.0)
 
-    # (1,2) stained_teeth: bloody gumline -> translucent yellowed enamel -> razor ivory tip
-    n = fbm(gx, gy, 211); crack = np.clip(1.0 - np.abs(np.sin(u * 38.0 + n * 2.0)) * 9.0, 0.0, 1.0) * 0.3
-    r = (118.0 + v * 98.0 - n * 22.0) * (1.0 - crack)
-    g = (32.0 + (v ** 0.78) * 168.0 - n * 28.0) * (1.0 - crack)
-    b = (26.0 + (v ** 0.85) * 140.0 - n * 24.0) * (1.0 - crack)
+    # (1,2) limb_grad: SEAMLESS BIOLOGICAL GRADIENT from corpse_skin (top v=0) -> frostbitten dark bloodstained hands/feet (bottom v=1)!
+    n = fbm(gx, gy, 163); n2 = fbm(gx * 1.6, gy * 0.8, 179); n3 = vnoise(gx, gy, 3.0, 193)
+    dark_t = np.clip((v - 0.12) / 0.88, 0.0, 1.0) ** 1.35
+    blood_t = np.clip((v - 0.55) / 0.45, 0.0, 1.0) * np.clip(0.35 + n2 * 0.95, 0.0, 1.0)
+    base = (82.0 + n * 28.0) * (1.0 - 0.72 * dark_t) * (0.89 + 0.17 * n3)
+    r = base * 1.07 + blood_t * 28.0
+    g = base * 0.95 - blood_t * 14.0
+    b = base * 0.88 - blood_t * 13.0
     put_tile(1, 2, r, g, b)
 
-    # (2,2) jaw_front: stretched torn crimson chin skin + glistening blood drip streaks
-    n = fbm(gx, gy, 227); n2 = vnoise(gx, gy, 5.0, 241)
-    drip = np.clip(1.0 - np.abs(np.sin(u * 24.0 + n * 3.4)) * 2.8, 0.0, 1.0) * (1.0 - v * 0.55)
-    wet = np.clip((n2 - 0.65) * 4.0, 0.0, 1.0) * drip
-    put_tile(2, 2, 42.0 + n * 64.0 - drip * 22.0 + wet * 48.0, 4.0 + n * 9.0 - drip * 4.0 + wet * 8.0, 5.0 + n * 8.0 - drip * 4.0 + wet * 10.0)
+    # (2,2) abdomen_skin: starved sunken hollow belly (NO duplicated chest wound!)
+    n = fbm(gx, gy, 197); n2 = fbm(gx * 1.8, gy * 1.2, 211); n3 = vnoise(gx, gy, 3.0, 223)
+    ahf = -0.52 * np.exp(-(((u - 0.5) / 0.28) ** 2 + ((v - 0.45) / 0.35) ** 2)) + 0.06 * (n - 0.5)
+    alit = shade_height(ahf, lx=-0.10, ly=-0.46, lz=0.88, strength=9.0)
+    base = (64.0 + n * 24.0 - (1.0 - n2) * 12.0) * alit * (0.89 + 0.17 * n3)
+    put_tile(2, 2, base * 1.06, base * 0.92, base * 0.86)
 
-    # (3,2) cheek_sinew: shredded wet crimson muscle fibers + pale fascia
-    n = fbm(gx, gy, 251); strand = np.abs(np.sin(u * 36.0 + n * 2.2))
-    gloss = np.clip((strand - 0.78) * 5.0, 0.0, 1.0)
-    put_tile(3, 2, 38.0 + strand * 84.0 + n * 20.0 + gloss * 45.0, 4.0 + strand * 12.0 + gloss * 18.0, 4.0 + strand * 10.0 + gloss * 16.0)
+    # (3,2) decayed_bone: grimy soot-and-dried-blood weathered bone (tucked cleanly, NEVER bright plastic white!)
+    n = fbm(gx, gy, 67); n2 = vnoise(gx, gy, 2.4, 103); n3 = fbm(gx * 0.6, gy * 2.0, 113)
+    crack = np.clip(1.0 - np.abs(np.sin(gx * 0.06 + n * 8.0) - np.cos(gy * 0.08 - n * 6.0)) * 9.0, 0.0, 1.0) * 0.55
+    stain = np.clip((0.46 - n) * 2.4, 0.0, 1.0)
+    base = (102.0 + n * 28.0 - n2 * 14.0 + (n3 - 0.5) * 14.0) * (1.0 - crack * 0.65)
+    put_tile(3, 2, base - stain * 36.0, base * 0.88 - stain * 52.0, base * 0.78 - stain * 48.0)
 
-    # (0,3) dark_flesh: deep bruised maroon-necrotic muscle hollows & intercostals for anatomical depth
-    n = fbm(gx, gy, 277); n2 = fbm(gx * 2.2, gy * 0.65, 293)
-    cap = np.clip(1.0 - np.abs(np.sin(gx * 0.05 + n * 5.0)) * 7.0, 0.0, 1.0) * 0.6
-    wet = np.clip((n2 - 0.66) * 3.8, 0.0, 1.0)
-    put_tile(0, 3, 30.0 + n * 34.0 - cap * 16.0 + wet * 26.0, 8.0 + n * 10.0 + wet * 6.0, 11.0 + n * 12.0 + wet * 8.0)
+    # (0,3) void_black: true abyssal black
+    put_tile(0, 3, np.full_like(u, 3.0), np.full_like(u, 2.0), np.full_like(u, 3.0))
 
-    # (1,3) pale_tendon: taut glistening pinkish-ivory tendons & ligaments over dark fascia
-    n = fbm(gx, gy, 307); ridge = np.sin(u * 20.0 + n * 1.4) * 0.5 + 0.5
-    sheen = np.clip((ridge - 0.65) * 3.2, 0.0, 1.0)
-    put_tile(1, 3, 98.0 + ridge * 58.0 + sheen * 28.0 - n * 22.0, 62.0 + ridge * 46.0 + sheen * 24.0 - n * 18.0, 58.0 + ridge * 42.0 + sheen * 22.0 - n * 16.0)
+    # (1,3) jaw_skin: seamless pale corpse parchment chin/mandible skin + subtle dried blood at mouth rim
+    n = fbm(gx, gy, 227); n2 = vnoise(gx, gy, 4.0, 241)
+    fold = np.sin(u * 24.0 + n * 2.2) * 0.5 + 0.5
+    top_blood = np.clip((0.24 - v + (n - 0.5) * 0.18) * 2.8, 0.0, 1.0)
+    drip = np.clip(1.0 - np.abs(np.sin(u * 18.0 + n * 3.0)) * 3.8, 0.0, 1.0) * np.clip((0.55 - v) * 2.0, 0.0, 1.0)
+    bld = np.clip(top_blood * 0.75 + drip * 0.45, 0.0, 1.0)
+    base = (110.0 + n * 30.0 - (1.0 - fold) * 12.0) * (0.89 + 0.17 * n2)
+    r = base * 1.06 * (1.0 - bld * 0.62) + 34.0 * bld
+    g = base * 0.95 * (1.0 - bld * 0.86) + 6.0 * bld
+    b = base * 0.88 * (1.0 - bld * 0.84) + 7.0 * bld
+    put_tile(1, 3, r, g, b)
+
+    # (2,3) teeth_arch: ALPHA-CUTOUT UNEVEN CROOKED DECAYED HUMAN TEETH ROW (NO yellow Lego blocks!)
+    # Top (v=0..0.28): dark receding bloody gum arch; downward (v=0.25..0.92): 10 realistic crooked stained teeth!
+    n = fbm(gx, gy, 251); n2 = vnoise(gx, gy, 3.0, 263)
+    tooth_mask = np.zeros_like(u, dtype=bool)
+    gum_mask = v < (0.26 + 0.04 * np.sin(u * 18.0 + n * 2.0))
+    tooth_shade = np.ones_like(u)
+    # 10 irregular human-like teeth (varied widths, heights, slight crookedness, 1 chipped gap!)
+    teeth_spec = [
+        (0.08, 0.036, 0.58,  0.03),
+        (0.17, 0.042, 0.80,  0.02),  # sharp crooked eyetooth
+        (0.26, 0.038, 0.64, -0.02),
+        (0.35, 0.044, 0.70,  0.01),
+        (0.45, 0.046, 0.72, -0.01),  # central incisor
+        (0.55, 0.044, 0.68,  0.02),
+        (0.65, 0.036, 0.44, -0.03),  # chipped short tooth!
+        (0.74, 0.040, 0.66,  0.01),
+        (0.83, 0.042, 0.82, -0.03),  # sharp crooked eyetooth
+        (0.92, 0.034, 0.56, -0.04),
+    ]
+    for tx_c, tw, th, tilt in teeth_spec:
+        u_t = u - (tx_c + tilt * (v - 0.22))
+        taper = np.clip(1.0 - np.maximum(0.0, v - 0.45) / max(0.1, th - 0.42) * 0.55, 0.28, 1.0)
+        # Rounded tip at bottom of each tooth
+        dy_tip = (v - (th - 0.08)) / 0.10
+        in_x = np.abs(u_t) < (tw * taper)
+        in_y = (v >= 0.20) & (v <= th - 0.07 * (u_t / max(1e-4, tw)) ** 2)
+        tm = in_x & in_y
+        tooth_mask |= tm
+        cyl = np.clip(1.0 - (u_t / max(1e-4, tw)) ** 2 * 0.55, 0.35, 1.0)
+        tooth_shade = np.where(tm, cyl, tooth_shade)
+    enamel = np.clip((v - 0.24) / 0.58, 0.0, 1.0)
+    # Dark murky stained brownish-ivory enamel (low brightness -> eerie glimmer in dark void, NEVER glow white!)
+    tr = (48.0 + enamel * 92.0 - n * 24.0) * tooth_shade * (0.90 + 0.16 * n2)
+    tg = (18.0 + (enamel ** 0.9) * 100.0 - n * 26.0) * tooth_shade * (0.90 + 0.16 * n2)
+    tb = (16.0 + (enamel ** 1.0) * 76.0 - n * 22.0) * tooth_shade * (0.90 + 0.16 * n2)
+    # Dark blackened-crimson swollen receding gums
+    gr = 34.0 + n * 26.0; gg = 6.0 + n * 6.0; gb = 7.0 + n * 7.0
+    r = np.where(tooth_mask & ~gum_mask, tr, gr)
+    g = np.where(tooth_mask & ~gum_mask, tg, gg)
+    b = np.where(tooth_mask & ~gum_mask, tb, gb)
+    # Side darkening so outer corner teeth fade smoothly into pitch-black mouth depth!
+    side_fade = np.clip(1.0 - ((u - 0.5) / 0.54) ** 4, 0.18, 1.0)
+    r *= side_fade; g *= side_fade; b *= side_fade
+    t_alpha = np.where(gum_mask | tooth_mask, 255.0, 0.0)
+    put_tile(2, 3, r, g, b, t_alpha)
+
+    # (3,3) black_claws: frostbitten soot-black fingers crusted with dark dried blood at tips
+    n = fbm(gx, gy, 277); tip = np.clip((v - 0.35) / 0.65, 0.0, 1.0)
+    wet = np.clip((n - 0.58) * 3.5, 0.0, 1.0) * tip
+    put_tile(3, 3, 22.0 + n * 16.0 + tip * 38.0 + wet * 32.0, 13.0 + n * 10.0 - tip * 7.0 + wet * 6.0, 13.0 + n * 10.0 - tip * 7.0 + wet * 6.0)
 
     write_png_rgba(out_path, W, H, atlas.tobytes())
 
@@ -386,18 +523,17 @@ def generate_iseeyou_book_icon(out_path):
 # staring eyes with uneven abyssal pupils, jagged uneven needle fangs,
 # stretched bloody cheek sinews, fused elbow/knee/pelvis joints!
 # ============================================================
-def cube(cx, cy, cz, sx, sy, sz, tile, rot=None, front_tile=None, raw_rot=False):
+def cube(cx, cy, cz, sx, sy, sz, tile, rot=None, front_tile=None, back_tile=None, side_tile=None, top_tile=None, raw_rot=False):
     c = {
         "origin": [round(cx - sx * 0.5, 3), round(cy - sy * 0.5, 3), round(cz - sz * 0.5, 3)],
         "size":   [round(sx, 3), round(sy, 3), round(sz, 3)],
-        "uv":     per_face_uv(tile, front_tile=front_tile),
+        "uv":     per_face_uv(tile, front_tile=front_tile, back_tile=back_tile, side_tile=side_tile, top_tile=top_tile),
     }
     if rot is not None:
         c["pivot"] = [round(cx, 3), round(cy, 3), round(cz, 3)]
         if raw_rot:
             c["rotation"] = [round(r, 2) for r in rot]
         else:
-            # Convert intuitive right-handed Euler (rx, ry, rz) -> Bedrock rotation [-rx, -ry, rz]!
             c["rotation"] = [round(-rot[0], 2), round(-rot[1], 2), round(rot[2], 2)]
     return c
 
@@ -474,348 +610,220 @@ def joint_cube(p0, p1, w, d, tile, rounded=False):
     bev = cube(cx, cy, cz, w * 0.89, length + 0.58, d * 0.89, tile, rot=e45, raw_rot=True)
     return [base, bev]
 
-def loft_limb(p0, p1, stations):
-    """Multi-ring tapered organic muscle loft! Twist-free 8-sided cross-sections along p0->p1.
-    stations: list of (t, w, d, fwd_off, tile) where t in [0..1] along p0->p1."""
+def smooth_limb(p0, p1, w0, d0, w1, d1, tile_top, tile_bot=None):
+    """Sleek continuous emaciated limb — ZERO accordion rings, ZERO sharp color cuts!"""
+    if tile_bot is None:
+        tile_bot = tile_top
     dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
     length = math.sqrt(dx * dx + dy * dy + dz * dz)
-    R_base, _, _, fwd = _seg_basis(p0, p1)
+    if length < 1e-4:
+        return [cube(p0[0], p0[1], p0[2], w0, 1.0, d0, tile_top)]
+    R_base, _, _, _ = _seg_basis(p0, p1)
     e0 = _bedrock_euler_from_mat(R_base)
-    e45 = _bedrock_euler_from_mat(_mat_mul3(R_base, _rot_mat_bed(0.0, -45.0, 0.0)))
-    out = []
-    n = len(stations)
-    for i, (t, w, d, z_off, tile) in enumerate(stations):
-        t_prev = 0.0 if i == 0 else (stations[i - 1][0] + t) * 0.5
-        t_next = 1.0 if i == n - 1 else (t + stations[i + 1][0]) * 0.5
-        span = max(1.4, (t_next - t_prev) * length + 1.05)
-        tm = (t_prev + t_next) * 0.5
-        cx = p0[0] + dx * tm + fwd[0] * z_off
-        cy = p0[1] + dy * tm + fwd[1] * z_off
-        cz = p0[2] + dz * tm + fwd[2] * z_off
-        out.append(cube(cx, cy, cz, w, span, d, tile, rot=e0, raw_rot=True))
-        out.append(cube(cx, cy, cz, w * 0.88, span * 0.94, d * 0.88, tile, rot=e45, raw_rot=True))
-    return out
-
-def needle_fang(fx, fy, fz, flen, root_w, direction_y, rz_deg):
-    """Two-stage razor-sharp straight tapered fang (dark bloody root -> needle-thin pale ivory spike!)."""
-    mid_y = fy + direction_y * flen * 0.30
-    tip_y = fy + direction_y * flen * 0.76
-    dx_tip = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.42
-    dx_mid = -math.sin(math.radians(rz_deg)) * direction_y * flen * 0.13
-    rx_t = -4 if direction_y < 0 else 4
+    c1 = (p0[0] + dx * 0.27, p0[1] + dy * 0.27, p0[2] + dz * 0.27)
+    c2 = (p0[0] + dx * 0.74, p0[1] + dy * 0.74, p0[2] + dz * 0.74)
+    w_mid = (w0 + w1) * 0.5
+    d_mid = (d0 + d1) * 0.5
     return [
-        cube(fx + dx_mid, mid_y, fz, root_w, flen * 0.56, root_w, "stained_teeth", rot=[rx_t, 0, rz_deg]),
-        cube(fx + dx_tip, tip_y, fz - 0.02,
-             max(0.08, root_w * 0.45), flen * 0.50, max(0.08, root_w * 0.45), "exposed_bone", rot=[rx_t, 0, rz_deg]),
+        cube(c1[0], c1[1], c1[2], (w0 + w_mid) * 0.5, length * 0.58 + 0.45, (d0 + d_mid) * 0.5, tile_top, rot=e0, raw_rot=True),
+        cube(c2[0], c2[1], c2[2], (w_mid + w1) * 0.5, length * 0.56 + 0.45, (d_mid + d1) * 0.5, tile_bot, rot=e0, raw_rot=True),
     ]
 
-def round_eyeball(cx, cy, cz, diam, depth):
-    """Exact same pale bloodshot staring eye with black void pupil & wet glint — smooth octagonal orb!"""
-    return [
-        cube(cx, cy, cz + depth * 0.24, diam * 1.24, diam * 1.22, depth * 0.85, "void_black"),
-        cube(cx, cy, cz + depth * 0.26, diam * 1.18, diam * 1.16, depth * 0.82, "void_black", rot=[0, 0, 45]),
-        cube(cx, cy, cz, diam, diam * 0.96, depth, "eyeball_sclera"),
-        cube(cx, cy, cz + 0.03, diam * 0.88, diam * 0.88, depth * 0.92, "eyeball_sclera", rot=[0, 0, 45]),
-    ]
+def flat_panel(cx, cy, cz, sx, sy, tile, rot=None):
+    """Ultra-thin alpha-cutout panel (0.04 px thick) with transparent side edges!"""
+    u, v, w, h = TILE_UV[tile]
+    # Transparent pixel corner (516, 4) of eye_horror has alpha=0 for invisible thin sides!
+    blank = {"uv": [516, 4], "uv_size": [1, 1]}
+    front = {"uv": [u, v], "uv_size": [w, h]}
+    c = {
+        "origin": [round(cx - sx * 0.5, 3), round(cy - sy * 0.5, 3), round(cz - 0.02, 3)],
+        "size":   [round(sx, 3), round(sy, 3), 0.04],
+        "uv": {
+            "north": dict(front),
+            "south": dict(front),
+            "east": dict(blank), "west": dict(blank), "up": dict(blank), "down": dict(blank),
+        },
+    }
+    if rot is not None:
+        c["pivot"] = [round(cx, 3), round(cy, 3), round(cz, 3)]
+        c["rotation"] = [round(-rot[0], 2), round(-rot[1], 2), round(rot[2], 2)]
+    return c
 
 def build_stalker_geo():
-    """Organically sculpted, muscular-emaciated 3-player-tall flayed horror predator (ZERO glued sticks!)."""
-    S = 16.0
-    def pt(bx, by, bz):
-        return [round(bx * S, 3), round(bz * S, 3), round(by * S, 3)]
-
+    """Genuinely terrifying 3-player-tall (~5.2m) uncanny-valley horror creature.
+    Seamless pale rotting corpse head (NO unibrow, NO black box frames, NO yellow piano teeth),
+    alpha-cutout curved almond eyes with huge dilated black pupils, recessed crooked decayed teeth
+    inside a cavernous narrow black jaw, deep starved predator hunch & sleek emaciated limbs."""
     bones = []
     bones.append({"name": "root", "pivot": [0, 0, 0]})
 
     # ============================================================
-    # PELVIS: broad sculpted hip girdle, glutes & exposed iliac crest ridges
+    # PELVIS: narrow starved gaunt hips
     # ============================================================
-    pelvis_cubes = []
-    pelvis_cubes += rounded_cube(0.0, 45.2, 0.7, 8.8, 6.2, 5.2, "body_flesh", axis="y")
-    pelvis_cubes += rounded_cube(0.0, 42.6, 0.5, 6.8, 3.8, 4.4, "dark_flesh", axis="y")  # solid groin bridge
+    pelvis_cubes = [
+        cube(0.0, 44.6, 0.9, 6.2, 4.8, 3.8, "corpse_skin"),
+        cube(0.0, 42.3, 0.9, 4.6, 2.6, 3.2, "abdomen_skin"),
+    ]
     for side in (-1, 1):
-        pelvis_cubes += rounded_cube(side * 4.1, 44.6, 0.2, 4.2, 5.8, 4.8, "body_flesh", axis="y", rot=[0, 0, -side * 12])
-        pelvis_cubes += rounded_cube(side * 2.5, 44.0, 2.3, 3.8, 4.8, 2.8, "body_flesh", axis="y", rot=[8, -side * 10, 0])  # glute mass
-        pelvis_cubes.append(cube(side * 3.8, 46.8, -1.65, 3.4, 1.15, 1.10, "exposed_bone", rot=[6, side * 22, -side * 14]))  # iliac crest
-    bones.append({"name": "pelvis", "parent": "root", "pivot": [0.0, 44.0, 0.4], "cubes": pelvis_cubes})
+        pelvis_cubes.append(cube(side * 2.6, 44.3, 0.9, 1.8, 4.2, 3.4, "corpse_skin", rot=[0, 0, -side * 10]))
+    bones.append({"name": "pelvis", "parent": "root", "pivot": [0.0, 44.0, 0.9], "cubes": pelvis_cubes})
 
     # ============================================================
-    # SPINE 01 (ABDOMEN): gaunt sucked-in hourglass belly, obliques & lumbar spine
+    # SPINE 01 (STARVED CONCAVE WAIST): sickeningly emaciated hourglass waist
     # ============================================================
-    s1_cubes = []
-    s1_cubes += rounded_cube(0.0, 51.6, 1.25, 6.6, 7.6, 4.4, "dark_flesh", axis="y")
-    s1_cubes += rounded_cube(0.0, 51.8, 1.85, 5.6, 7.8, 3.8, "body_flesh", axis="y")
-    for side in (-1, 1):
-        s1_cubes += rounded_cube(side * 2.85, 51.8, 0.9, 2.6, 7.8, 4.0, "body_flesh", axis="y", rot=[0, 0, side * 6])  # obliques
-        s1_cubes.append(cube(side * 1.15, 51.6, -1.15, 1.15, 7.2, 0.95, "pale_tendon", rot=[4, side * 6, 0]))  # taut rectus cord
-    for y_m in (48.0, 50.8, 53.6):
-        s1_cubes.append(cube(0.0, y_m, 3.2, 0.95, 1.05, 1.65, "exposed_bone", rot=[-16, 0, 0]))
-    bones.append({"name": "spine_01", "parent": "pelvis", "pivot": [0.0, 48.4, 0.9], "cubes": s1_cubes})
+    s1_cubes = [
+        cube(0.0, 51.4, 1.65, 4.1, 8.6, 3.0, "abdomen_skin", back_tile="torso_back"),
+    ]
+    for y_m in (48.2, 50.8, 53.4):
+        s1_cubes.append(cube(0.0, y_m, 3.25, 0.62, 0.80, 0.95, "decayed_bone", rot=[-14, 0, 0]))
+    bones.append({"name": "spine_01", "parent": "pelvis", "pivot": [0.0, 48.0, 1.4], "cubes": s1_cubes})
 
     # ============================================================
-    # SPINE 02 (LOWER RIBCAGE): flaring muscular rib barrel + hugging curved ribs!
+    # SPINE 02 (LOWER RIBCAGE): smooth continuous curve from waist into hunched chest
     # ============================================================
-    s2_cubes = []
-    s2_cubes += rounded_cube(0.0, 58.2, 1.4, 9.2, 7.4, 5.8, "dark_flesh", axis="y")
-    s2_cubes += rounded_cube(0.0, 58.0, 0.6, 7.8, 6.6, 5.0, "rotting_core", axis="y")
-    for side in (-1, 1):
-        s2_cubes += rounded_cube(side * 3.1, 58.2, 2.8, 3.4, 7.8, 2.8, "body_flesh", axis="y", rot=[4, -side * 12, -side * 6])  # erectors/lats
-    for y_m in (56.2, 59.0):
-        s2_cubes.append(cube(0.0, y_m, 4.1, 1.0, 1.1, 1.8, "exposed_bone", rot=[-14, 0, 0]))
-    for rib_y, wx in ((56.0, 4.4), (58.2, 5.1), (60.4, 5.7)):
-        for side in (-1, 1):
-            s2_cubes.append(cube(side * wx * 0.56, rib_y + 0.3, 2.75, wx * 0.96, 0.85, 0.95, "exposed_bone", rot=[0, -side * 22, 0]))
-            s2_cubes.append(cube(side * wx * 0.98, rib_y - 0.1, 0.65, 0.95, 0.88, 3.8, "exposed_bone", rot=[8, 0, 0]))
-            s2_cubes.append(cube(side * wx * 0.62, rib_y - 0.7, -1.75, wx * 0.72, 0.82, 0.92, "exposed_bone", rot=[0, side * 24, 0]))
-    bones.append({"name": "spine_02", "parent": "spine_01", "pivot": [0.0, 55.0, 1.4], "cubes": s2_cubes})
+    s2_cubes = [
+        cube(0.0, 58.2, 1.78, 6.8, 7.8, 4.4, "abdomen_skin", rot=[10, 0, 0], back_tile="torso_back", side_tile="corpse_skin"),
+    ]
+    for y_m in (56.0, 58.8):
+        s2_cubes.append(cube(0.0, y_m, 4.10, 0.65, 0.82, 0.95, "decayed_bone", rot=[-12, 0, 0]))
+    bones.append({"name": "spine_02", "parent": "spine_01", "pivot": [0.0, 54.6, 1.7], "cubes": s2_cubes})
 
     # ============================================================
-    # CHEST (UPPER THORAX): hunched muscular barrel chest, torn pectorals,
-    # curved hugging ribcage, visceral sternum hollow, broad trapezius & scapulae!
+    # CHEST (HUNCHED EMACIATED PREDATOR THORAX): clean stretched ribcage skin,
+    # hunched bony dorsal spine hump, flush sloped shoulders (NO back ledge!)
     # ============================================================
-    ch_cubes = []
-    ch_cubes += rounded_cube(0.0, 66.8, 1.4, 11.4, 12.2, 7.2, "dark_flesh", axis="y")
-    ch_cubes += rounded_cube(0.0, 66.6, 0.0, 8.6, 10.6, 5.8, "rotting_core", axis="y")
-    # Hunched muscular trapezius slope fusing chest seamlessly up into neck
-    ch_cubes += rounded_cube(0.0, 72.1, 1.35, 8.8, 4.6, 5.4, "body_flesh", axis="y", rot=[18, 0, 0])
-    # Sculpted curved bone sternum sitting slightly proud over dark visceral chest hollow
-    ch_cubes.append(cube(0.0, 67.2, -3.55, 1.65, 10.2, 1.05, "exposed_bone", rot=[5, 0, 0]))
-    for y_m in (62.2, 65.2, 68.2, 71.0):
-        ch_cubes.append(cube(0.0, y_m, 4.95, 1.05, 1.15, 2.0, "exposed_bone", rot=[-14, 0, 0]))
-    # 4 pairs of thick curved hugging ribs wrapping tightly into the intercostal flesh
-    for idx, (rib_y, wx, zf) in enumerate(((62.8, 5.85, -2.5), (65.0, 6.25, -2.8), (67.2, 6.45, -3.0), (69.4, 6.05, -2.7))):
-        for side in (-1, 1):
-            broken = (idx == 0 and side == 1)
-            ch_cubes.append(cube(side * wx * 0.56, rib_y + 0.35, 3.0, wx * 0.96, 0.92, 1.0, "exposed_bone", rot=[0, -side * 18, 0]))
-            ch_cubes.append(cube(side * wx * 0.98, rib_y - 0.1, 0.25, 1.02, 0.96, 5.2, "exposed_bone", rot=[9, 0, 0]))
-            if not broken:
-                ch_cubes.append(cube(side * wx * 0.56, rib_y - 0.65, zf, wx * 0.90, 0.88, 0.96, "exposed_bone", rot=[0, side * 18, 0]))
-            else:
-                ch_cubes.append(cube(side * wx * 0.72, rib_y - 0.8, zf + 0.45, wx * 0.46, 0.82, 0.88, "exposed_bone", rot=[0, side * 26, -16]))
+    ch_cubes = [
+        cube(0.0, 66.0, 1.52, 8.8, 11.4, 5.4, "corpse_skin", rot=[13, 0, 0],
+             front_tile="torso_front", back_tile="torso_back"),
+        # Hunched muscular/bony trapezius hump sloping cleanly forward into crane-like neck
+        cube(0.0, 71.2, 1.05, 6.6, 3.6, 4.8, "corpse_skin", rot=[26, 0, 0], back_tile="torso_back"),
+    ]
+    # Subtle dark hunched spinal ridge pushing tightly through stretched back skin
+    for y_m, zb in ((61.8, 4.55), (64.4, 4.65), (67.0, 4.35), (69.5, 3.80), (71.4, 3.00)):
+        ch_cubes.append(cube(0.0, y_m, zb, 0.70, 0.85, 1.05, "decayed_bone", rot=[-8, 0, 0]))
     for side in (-1, 1):
-        # Broad sculpted torn pectoral plate angled snugly around upper ribcage (no floating boxes!)
-        ch_cubes += rounded_cube(side * 3.95, 69.2, -1.95, 5.1, 4.1, 2.5, "body_flesh", axis="y", rot=[14, -side * 22, -side * 14])
-        # Broad sculpted dorsal latissimus muscle sweeping cleanly across back around spine groove
-        ch_cubes += rounded_cube(side * 3.45, 66.4, 2.95, 5.2, 11.2, 3.5, "body_flesh", axis="y", rot=[4, -side * 10, side * 8])
-        # Curved clavicle collarbones tucked flush above pectorals
-        ch_cubes.append(cube(side * 4.5, 72.1, -1.65, 6.8, 1.05, 1.12, "exposed_bone", rot=[4, side * 15, -side * 10]))
-        # Smooth sloped muscular shoulder/deltoid dome (NO square corner ledges!)
-        ch_cubes += rounded_cube(side * 7.6, 70.1, 0.15, 4.4, 4.8, 4.5, "body_flesh", axis="y", rot=[0, 0, -side * 18])
-        # Cleanly seated protruding bony scapulae on hunched back (zero z-clipping!)
-        ch_cubes.append(cube(side * 4.05, 68.4, 4.78, 2.45, 4.7, 0.68, "exposed_bone", rot=[4, -side * 14, side * 10]))
-        # Wet torn fascia/tendon strands bridging pectorals to sternum
-        ch_cubes.append(cube(side * 2.0, 66.6, -3.4, 0.34, 6.4, 0.32, "cheek_sinew", rot=[6, 0, side * 14]))
-        ch_cubes.append(cube(side * 1.45, 65.4, -3.25, 0.28, 4.8, 0.26, "pale_tendon", rot=[4, 0, side * 20]))
-    bones.append({"name": "chest", "parent": "spine_02", "pivot": [0.0, 61.2, 2.2], "cubes": ch_cubes})
+        # Flush sloped bony hunched shoulders seamlessly joining chest & arms
+        ch_cubes.append(cube(side * 4.95, 69.0, 0.45, 2.9, 3.3, 3.8, "corpse_skin", rot=[13, 0, -side * 20]))
+    bones.append({"name": "chest", "parent": "spine_02", "pivot": [0.0, 60.8, 2.2], "cubes": ch_cubes})
 
     # ============================================================
-    # NECK: thick forward-hunched muscular column + taut tendons & trachea
+    # NECK: long, thin, forward-craning starved neck (clean, no grey toothpicks!)
     # ============================================================
-    neck_cubes = []
-    neck_cubes += loft_limb((0.0, 72.2, 1.2), (0.0, 78.6, -1.4), [
-        (0.00, 4.2, 4.4, 0.0, "body_flesh"),
-        (0.42, 3.6, 3.9, 0.0, "body_flesh"),
-        (0.82, 3.3, 3.5, 0.0, "dark_flesh"),
-        (1.00, 3.5, 3.7, 0.0, "body_flesh"),
-    ])
-    for side in (-1, 1):
-        neck_cubes.append(joint_cube((side * 1.55, 72.2, -1.1), (side * 1.25, 78.4, -2.5), 0.72, 0.72, "pale_tendon"))
-    neck_cubes.append(joint_cube((0.0, 72.6, -1.2), (0.0, 77.6, -2.8), 1.05, 0.85, "cheek_sinew"))
-    bones.append({"name": "neck", "parent": "chest", "pivot": [0.0, 72.4, 0.9], "cubes": neck_cubes})
+    neck_cubes = smooth_limb((0.0, 71.0, -0.2), (0.0, 77.6, -3.2), 2.75, 2.95, 2.25, 2.40, "corpse_skin", "corpse_skin")
+    bones.append({"name": "neck", "parent": "chest", "pivot": [0.0, 71.0, -0.2], "cubes": neck_cubes})
 
     # ============================================================
-    # COHESIVE TERRIFYING FLAYED SKULL (same iconic bloodshot pale staring eyes
-    # + wet corneal glint + gaping abyssal grin + razor needle fangs!)
-    # Smooth ovoid cranium, continuous brow, masseter jaw walls — NO Lego steps or floating twigs!
+    # HEAD: SEAMLESS UNCANNY PALE ROTTING HUMAN SKULL
+    # ZERO side flaps, ZERO floating black mailbox, ZERO crown hat!
+    # Unblinking sanpaku predator eyes + recessed crooked upper & lower teeth in deep black throat!
     # ============================================================
     head_cubes = [
-        # Seamless rounded ovoid cranial vault (uniform crimson_face — NO black horizontal band across forehead!)
-        cube(0.0, 82.8, -1.7, 6.0, 6.0, 6.0, "crimson_face"),
-        cube(0.0, 82.8, -1.7, 5.2, 5.8, 5.2, "crimson_face", rot=[0, 45, 0]),
-        cube(0.0, 82.8, -1.7, 5.6, 5.2, 5.6, "crimson_face", rot=[45, 0, 0]),
-        cube(0.0, 85.4, -1.5, 5.0, 2.2, 5.0, "crimson_face", rot=[6, 0, 0]),
-        cube(0.0, 85.4, -1.5, 4.4, 2.0, 4.4, "crimson_face", rot=[6, 45, 0]),
-        cube(0.0, 86.2, -1.4, 3.8, 1.4, 4.0, "crimson_face", rot=[8, 0, 0]),
-        # Smooth continuous sculpted rear occiput fusing down into neck
-        cube(0.0, 80.6, 0.35, 4.8, 5.0, 2.8, "dark_flesh", rot=[-8, 0, 0]),
-        # Continuous heavy furrowed brow ridge (melts straight into cranium, NO hovering bricks!)
-        cube(0.0, 84.15, -4.55, 5.2, 1.05, 1.35, "crimson_face", rot=[12, 0, 0]),
-        cube(-1.75, 84.08, -4.62, 2.2, 0.92, 1.25, "crimson_face", rot=[12, 14, 9]),
-        cube( 1.75, 84.08, -4.62, 2.2, 0.92, 1.25, "crimson_face", rot=[12, -14, -9]),
-        cube( 0.00, 83.90, -4.85, 1.25, 0.90, 1.00, "socket_dark"),
-        # Deep hollow black orbital backing
-        cube(-1.50, 82.28, -4.95, 2.55, 2.75, 1.15, "void_black"),
-        cube( 1.50, 82.34, -4.95, 2.55, 2.68, 1.15, "void_black"),
-        # Smooth sculpted zygomatic cheekbones & continuous temple-to-jaw flayed side walls (NO floating holes!)
-        cube(-2.65, 80.90, -3.35, 1.55, 4.4, 3.2, "crimson_face", rot=[0, 12, -6]),
-        cube( 2.65, 80.90, -3.35, 1.55, 4.4, 3.2, "crimson_face", rot=[0, -12, 6]),
-        cube(-2.22, 80.78, -4.40, 1.25, 1.15, 2.0, "crimson_face", rot=[0, 20, -10]),
-        cube( 2.22, 80.78, -4.40, 1.25, 1.15, 2.0, "crimson_face", rot=[0, -20, 10]),
-        # Thin gaunt drooping hooked nose bridge & deep recessed nostrils
-        cube(0.0, 81.48, -5.42, 0.80, 2.35, 1.18, "crimson_face", rot=[12, 0, 0]),
-        cube(0.0, 80.18, -5.66, 0.98, 0.88, 1.02, "crimson_face", rot=[-14, 0, 0]),
-        cube(-0.32, 79.88, -5.50, 0.30, 0.34, 0.40, "void_black"),
-        cube( 0.32, 79.88, -5.50, 0.30, 0.34, 0.40, "void_black"),
-        # Continuous stretched torn crimson upper gum/lip arch (NO detached mustache bars!)
-        cube( 0.00, 79.22, -5.08, 2.85, 0.72, 1.25, "jaw_front"),
-        cube(-1.82, 79.46, -4.68, 1.75, 0.76, 1.25, "jaw_front", rot=[0, 20, 14]),
-        cube( 1.82, 79.46, -4.68, 1.75, 0.76, 1.25, "jaw_front", rot=[0, -20, -14]),
-        # Deep pitch-black hollow abyssal mouth/throat cavern
-        cube(0.0, 77.5, -2.55, 4.7, 5.4, 3.6, "void_black"),
+        # Main elongated gaunt human cranium (seamless pale corpse skin all around!)
+        cube(0.0, 82.4, -3.15, 5.10, 5.80, 5.45, "skull_skin", front_tile="face_front"),
+        # Flush subtle skull dome (tucked seamlessly — NO boxy hat!)
+        cube(0.0, 85.22, -2.95, 4.55, 0.58, 4.75, "skull_skin", rot=[6, 0, 0]),
+        # Smooth matching rear occiput tucked seamlessly into skull contour (NO backpack block!)
+        cube(0.0, 81.4, -1.20, 4.55, 4.30, 2.45, "skull_skin", rot=[-8, 0, 0]),
+        # ALPHA-CUTOUT PREDATOR SANPAKU EYES (inner corners angled subtly down -> intense menace!)
+        flat_panel(-1.18, 82.22, -5.92, 1.44, 0.90, "eye_horror", rot=[0, 0, -3]),
+        flat_panel( 1.18, 82.32, -5.92, 1.50, 0.96, "eye_horror", rot=[0, 0,  3]),
+        # Subtle narrow gaunt nose bridge (flush in same skull_skin tone!)
+        cube( 0.00, 81.48, -5.88, 0.48, 1.42, 0.36, "skull_skin", rot=[10, 0, 0]),
+        # Deep hollow pitch-black inner throat RECESSED BACK behind cheeks & teeth (front face at z=-4.85!)
+        cube( 0.00, 78.05, -3.60, 3.20, 4.10, 2.50, "void_black"),
+        # Smooth tucked gaunt cheek walls flowing seamlessly down from cranium into jaw (ZERO side ledges!)
+        cube(-1.82, 79.4, -4.45, 0.88, 3.15, 2.50, "skull_skin", rot=[0, 10, 0]),
+        cube( 1.82, 79.4, -4.45, 0.88, 3.15, 2.50, "skull_skin", rot=[0, -10, 0]),
+        # ALPHA-CUTOUT RECEDED CROOKED DECAYED UPPER HUMAN TEETH (sitting cleanly in front of black throat!)
+        flat_panel(0.00, 79.15, -5.42, 3.05, 0.92, "teeth_arch"),
     ]
-    # Exact same iconic pale bloodshot staring wide eyes + dark pupil + wet corneal glint!
-    head_cubes += round_eyeball(-1.46, 82.28, -5.52, 1.76, 0.58)
-    head_cubes += round_eyeball( 1.46, 82.34, -5.52, 1.70, 0.58)
-    # Seamless dark bruised orbital lids framing the rounded orbs
-    head_cubes += [
-        cube(-1.46, 83.38, -5.36, 2.38, 0.42, 0.56, "socket_dark", rot=[0, 0, 8]),
-        cube( 1.46, 83.44, -5.36, 2.38, 0.42, 0.56, "socket_dark", rot=[0, 0, -8]),
-        cube(-1.46, 81.20, -5.38, 2.25, 0.36, 0.52, "socket_dark", rot=[0, 0, -6]),
-        cube( 1.46, 81.28, -5.38, 2.25, 0.36, 0.52, "socket_dark", rot=[0, 0,  6]),
-    ]
-    # Dense razor-sharp curved upper fang row rooted cleanly in crimson gum ridge
-    for fx, fy, fz, flen, rw, rz in (
-        (-2.12, 79.44, -4.52, 1.05, 0.22, 11), (-1.68, 79.16, -4.84, 1.56, 0.25, 6),
-        (-1.24, 79.00, -5.06, 0.94, 0.19, -2), (-0.82, 78.92, -5.18, 1.38, 0.22, 2),
-        (-0.42, 78.88, -5.24, 0.92, 0.18, -3), ( 0.00, 78.86, -5.26, 1.48, 0.23, 2),
-        ( 0.42, 78.88, -5.24, 0.90, 0.18, -4), ( 0.82, 78.92, -5.18, 1.40, 0.22, -3),
-        ( 1.24, 79.00, -5.06, 0.96, 0.19,  2), ( 1.68, 79.16, -4.84, 1.60, 0.25, -7),
-        ( 2.12, 79.44, -4.52, 1.04, 0.22, -11),
-    ):
-        head_cubes += needle_fang(fx, fy, fz, flen, rw, -1.0, rz)
-    bones.append({"name": "head", "parent": "neck", "pivot": [0.0, 78.4, -1.6], "cubes": head_cubes})
-
-    # SEPARATE ARTICULATED SOLID SCULPTED LOWER JAW + torn cheek sinews + upward razor spikes!
-    jaw_cubes = [
-        # Solid curved mandible sides seamlessly meeting upper cheekbones/masseters
-        cube(-2.24, 78.1, -3.62, 1.38, 4.5, 2.55, "jaw_front", rot=[-6, 12, 10]),
-        cube( 2.24, 78.1, -3.62, 1.38, 4.5, 2.55, "jaw_front", rot=[-6, -12, -10]),
-        cube(-1.58, 75.5, -4.55, 1.18, 3.0, 1.85, "jaw_front", rot=[-14, 18, 22]),
-        cube( 1.58, 75.5, -4.55, 1.18, 3.0, 1.85, "jaw_front", rot=[-14, -18, -22]),
-        cube( 0.00, 74.35, -5.12, 2.95, 1.55, 1.72, "jaw_front"),
-        cube( 0.00, 74.35, -5.12, 2.25, 1.32, 1.48, "jaw_front", rot=[0, 0, 45]),
-        # Continuous jaw underside closing gap back into neck
-        cube( 0.00, 75.2, -3.15, 3.8, 2.1, 3.0, "dark_flesh"),
-        # Wet torn arterial crimson sinew strings stretching inside mouth corners!
-        cube(-1.92, 77.7, -4.58, 0.24, 4.2, 0.26, "cheek_sinew", rot=[-4, 0, 6]),
-        cube(-1.60, 77.5, -4.68, 0.16, 3.8, 0.18, "cheek_sinew", rot=[-6, 0, 11]),
-        cube( 1.92, 77.7, -4.58, 0.24, 4.2, 0.26, "cheek_sinew", rot=[-4, 0, -6]),
-        cube( 1.60, 77.5, -4.68, 0.16, 3.8, 0.18, "cheek_sinew", rot=[-6, 0, -11]),
-        # Subtle short wet blood droplets hugging chin edge (no long rigid sticks!)
-        cube(-0.62, 73.52, -5.42, 0.18, 0.42, 0.18, "bloody_claws"),
-        cube( 0.44, 73.44, -5.48, 0.16, 0.56, 0.16, "bloody_claws"),
-    ]
-    for fx, fy, fz, flen, rw, rz in (
-        (-1.66, 75.90, -4.52, 1.24, 0.23, 10), (-1.20, 75.60, -4.88, 1.52, 0.24, 5),
-        (-0.74, 75.40, -5.08, 1.00, 0.19, -2), (-0.28, 75.34, -5.14, 1.48, 0.23, 2),
-        ( 0.20, 75.34, -5.14, 1.02, 0.19, -3), ( 0.66, 75.42, -5.04, 1.50, 0.24, -4),
-        ( 1.14, 75.62, -4.84, 1.04, 0.19,  3), ( 1.60, 75.90, -4.52, 1.24, 0.23, -10),
-    ):
-        jaw_cubes += needle_fang(fx, fy, fz, flen, rw, 1.0, rz)
-    bones.append({"name": "jaw", "parent": "head", "pivot": [0.0, 79.4, -2.9], "cubes": jaw_cubes})
+    bones.append({"name": "head", "parent": "neck", "pivot": [0.0, 77.6, -3.2], "cubes": head_cubes})
 
     # ============================================================
-    # SCULPTED MUSCULAR-GAUNT LONG ARMS & BLOODY CLAWED HANDS
-    # (Full deltoid -> bicep/tricep -> elbow -> thick forearm -> tapered wrist!)
+    # ARTICULATED GAUNT LOWER JAW: smooth narrow U-shaped pale rotting mandible
+    # + CLEARLY VISIBLE alpha-cutout crooked lower human teeth glinting out of dark maw!
+    # ============================================================
+    jaw_cubes = [
+        # Cheek/jaw hinges tucked flush inside skull width (no protruding corner steps!)
+        cube(-1.60, 78.1, -4.55, 0.82, 3.35, 2.00, "jaw_skin", rot=[-4, 10,  4]),
+        cube( 1.60, 78.1, -4.55, 0.82, 3.35, 2.00, "jaw_skin", rot=[-4, -10, -4]),
+        cube(-1.05, 76.1, -5.16, 0.84, 1.95, 1.44, "jaw_skin", rot=[-8, 16,  14]),
+        cube( 1.05, 76.1, -5.16, 0.84, 1.95, 1.44, "jaw_skin", rot=[-8, -16, -14]),
+        cube( 0.00, 75.50, -5.50, 2.15, 1.02, 1.32, "jaw_skin"),
+        # Dark pitch-black inner lower jaw floor + smooth closed underside
+        cube( 0.00, 76.00, -4.35, 2.75, 1.25, 2.15, "abdomen_skin", top_tile="void_black"),
+        # Dark wet stretched mucosal mouth-corner tendons visible inside wide-open jaw!
+        cube(-1.38, 77.9, -5.05, 0.16, 3.4, 0.16, "black_claws", rot=[-4, 0,  5]),
+        cube( 1.38, 77.9, -5.05, 0.16, 3.4, 0.16, "black_claws", rot=[-4, 0, -5]),
+        # ALPHA-CUTOUT CROOKED LOWER HUMAN TEETH — clearly glinting above lower lip inside dark maw!
+        flat_panel(0.00, 76.62, -5.48, 2.48, 0.88, "teeth_arch", rot=[0, 0, 180]),
+    ]
+    bones.append({"name": "jaw", "parent": "head", "pivot": [0.0, 79.4, -3.8], "cubes": jaw_cubes})
+
+    # ============================================================
+    # SLEEK, STARVED, UNNATURALLY LONG ARMS & CROOKED BLACKENED HANDS
+    # (Smooth continuous corpse_skin -> limb_grad -> black_claws — ZERO abrupt glove seams!)
     # ============================================================
     for side, pref in ((-1, "L"), (1, "R")):
-        sh = (side * 8.3, 69.8, 0.2)
-        el = (side * 9.8, 51.4, 1.1)
-        wr = (side * 10.2, 31.8, -1.8)
-        hd = (side * 10.3, 27.6, -2.6)
+        sh = (side * 6.4, 68.4, 0.2)
+        el = (side * 7.6, 50.2, 1.5)
+        wr = (side * 7.9, 30.8, -1.0)
+        hd = (side * 8.0, 26.8, -1.7)
 
-        ua_cubes = loft_limb(sh, el, [
-            (0.00, 4.10, 4.35, 0.0,   "body_flesh"),  # smooth deltoid shoulder cap
-            (0.20, 3.70, 3.95, -0.05, "body_flesh"),  # deltoid->bicep taper
-            (0.42, 3.30, 3.60, 0.05,  "body_flesh"),  # bicep/tricep muscle belly
-            (0.64, 2.95, 3.25, 0.05,  "body_flesh"),  # lower bicep
-            (0.84, 2.68, 2.90, 0.10,  "body_flesh"),  # smooth elbow transition (no black cuff!)
-            (1.00, 2.75, 2.95, 0.15,  "body_flesh"),  # rounded elbow capsule
-        ])
-        # Subtle bony elbow olecranon knob behind elbow joint
-        ua_cubes += rounded_cube(el[0], el[1], el[2] + 1.15, 1.30, 1.60, 1.20, "exposed_bone", axis="y")
+        ua_cubes = smooth_limb(sh, el, 2.35, 2.50, 1.85, 1.95, "corpse_skin", "corpse_skin")
         bones.append({"name": f"{pref}_upper_arm", "parent": "chest",
                       "pivot": [round(v, 3) for v in sh], "cubes": ua_cubes})
 
-        fa_cubes = loft_limb(el, wr, [
-            (0.00, 2.82, 3.00, 0.0,   "body_flesh"),  # elbow overlap
-            (0.20, 2.98, 2.98, -0.12, "body_flesh"),  # smooth brachioradialis flexor flare!
-            (0.44, 2.68, 2.62, -0.05, "body_flesh"),  # mid forearm taper
-            (0.68, 2.34, 2.22, 0.0,   "body_flesh"),  # distal forearm
-            (0.86, 2.08, 1.92, 0.0,   "pale_tendon"), # gaunt wrist tendons
-            (1.00, 2.08, 1.85, 0.0,   "body_flesh"),  # bony wrist joint
-        ])
+        # Single continuous limb_grad forearm -> seamlessly darkens from corpse_skin to blackened hands!
+        fa_cubes = [joint_cube(el, wr, 1.72, 1.78, "limb_grad")]
         bones.append({"name": f"{pref}_forearm", "parent": f"{pref}_upper_arm",
                       "pivot": [round(v, 3) for v in el], "cubes": fa_cubes})
 
-        hand_cubes = loft_limb(wr, hd, [
-            (0.00, 2.55, 1.65, 0.0, "body_flesh"),
-            (0.55, 3.15, 1.70, 0.0, "body_flesh"),
-            (1.00, 3.25, 1.60, 0.0, "body_flesh"),
-        ])
-        # Muscular thumb eminence pad on inner side of palm
-        hand_cubes += rounded_cube(hd[0] - side * 1.4, wr[1] - 2.3, hd[2] - 0.15, 1.35, 2.2, 1.35, "dark_flesh", axis="y")
+        hand_cubes = [joint_cube(wr, hd, 2.15, 1.10, "black_claws")]
         bones.append({"name": f"{pref}_hand", "parent": f"{pref}_forearm",
                       "pivot": [round(v, 3) for v in wr], "cubes": hand_cubes})
 
+        # Disturbingly long, thin, crooked blackened-bloody corpse fingers!
         fing_cubes = []
-        for fx_o, fl1, fl2, spread, w1 in (
-            (-side * 1.35, 3.6, 2.3, -side * 1.0, 0.68),  # thumb
-            (-side * 0.78, 4.9, 2.8, -side * 0.36, 0.62), # index
-            ( 0.00,        5.5, 3.1,  0.00,       0.64),  # middle
-            ( side * 0.74, 4.9, 2.7,  side * 0.36, 0.60), # ring
-            ( side * 1.30, 4.1, 2.3,  side * 0.72, 0.54), # pinky
+        for fx_o, fl1, fl2, spread, curl, w1 in (
+            (-side * 0.96, 3.5, 2.4, -side * 0.85, -0.50, 0.44),
+            (-side * 0.56, 5.2, 3.4, -side * 0.26, -0.65, 0.40),
+            ( 0.00,        5.9, 3.8,  0.00,        -0.75, 0.42),
+            ( side * 0.54, 5.1, 3.3,  side * 0.24, -0.70, 0.39),
+            ( side * 0.94, 4.2, 2.8,  side * 0.55, -0.60, 0.36),
         ):
             k0 = (hd[0] + fx_o, hd[1] + 0.15, hd[2])
-            k1 = (k0[0] + spread, k0[1] - fl1, k0[2] - 0.55)
-            k2 = (k1[0] + spread * 0.45, k1[1] - fl2, k1[2] - 1.05)
-            fing_cubes.append(joint_cube(k0, k1, w1, w1, "body_flesh"))
-            fing_cubes.append(joint_cube(k1, k2, w1 * 0.62, w1 * 0.62, "bloody_claws"))
+            k1 = (k0[0] + spread, k0[1] - fl1, k0[2] + curl)
+            k2 = (k1[0] + spread * 0.35, k1[1] - fl2, k1[2] + curl * 1.80)
+            fing_cubes.append(joint_cube(k0, k1, w1, w1, "black_claws"))
+            fing_cubes.append(joint_cube(k1, k2, w1 * 0.62, w1 * 0.62, "black_claws"))
         bones.append({"name": f"{pref}_fingers", "parent": f"{pref}_hand",
                       "pivot": [round(v, 3) for v in hd], "cubes": fing_cubes})
 
     # ============================================================
-    # SCULPTED EMACIATED-MUSCULAR LEGS & TALONED FEET
-    # (Broad thigh fusing into glutes -> kneecap -> bulging calf -> Achilles -> arch & claws!)
+    # SLEEK, STARVED, SLIGHTLY BOWED PREDATOR LEGS & CLAWED FEET
     # ============================================================
     for side, pref in ((-1, "L"), (1, "R")):
-        hp = (side * 4.2, 44.0, 0.2)
-        kn = (side * 4.6, 23.0, -1.6)
-        an = (side * 4.3, 3.1, 1.0)
+        hp = (side * 3.1, 44.0, 0.9)
+        kn = (side * 3.6, 23.0, -1.2)
+        an = (side * 3.3, 3.0, 1.1)
 
-        th_cubes = loft_limb(hp, kn, [
-            (0.00, 4.45, 4.85, 0.35, "body_flesh"),  # smooth hip/glute fusion
-            (0.20, 4.15, 4.55, 0.18, "body_flesh"),  # upper quadriceps/hamstring belly
-            (0.42, 3.72, 4.15, 0.05, "body_flesh"),  # mid thigh taper
-            (0.64, 3.30, 3.68, -0.05,"body_flesh"),  # lower thigh
-            (0.84, 3.00, 3.30, -0.12,"body_flesh"),  # smooth knee transition (no black cuff!)
-            (1.00, 2.95, 3.25, -0.22,"body_flesh"),  # rounded knee capsule
-        ])
-        # Subtle bony kneecap (patella)
-        th_cubes += rounded_cube(kn[0], kn[1] + 0.3, kn[2] - 1.45, 1.60, 1.90, 1.00, "exposed_bone", axis="y")
+        th_cubes = smooth_limb(hp, kn, 2.85, 3.15, 2.05, 2.25, "corpse_skin", "corpse_skin")
         bones.append({"name": f"{pref}_thigh", "parent": "pelvis",
                       "pivot": [round(v, 3) for v in hp], "cubes": th_cubes})
 
-        sh_cubes = loft_limb(kn, an, [
-            (0.00, 2.88, 3.15, 0.00, "body_flesh"),  # knee socket
-            (0.20, 3.28, 3.85, 0.55, "body_flesh"),  # bulging gastrocnemius calf!
-            (0.42, 2.95, 3.45, 0.40, "body_flesh"),  # lower calf taper
-            (0.66, 2.52, 2.88, 0.22, "body_flesh"),  # distal shin
-            (0.84, 2.22, 2.48, 0.12, "pale_tendon"), # Achilles tendon!
-            (1.00, 2.38, 2.58, 0.00, "body_flesh"),  # ankle malleoli
-        ])
+        # Single continuous limb_grad shin -> smoothly darkens from corpse_skin down into blackened feet!
+        sh_cubes = [joint_cube(kn, an, 1.95, 2.10, "limb_grad")]
         bones.append({"name": f"{pref}_shin", "parent": f"{pref}_thigh",
                       "pivot": [round(v, 3) for v in kn], "cubes": sh_cubes})
 
         ft_cubes = [
-            # Rounded heel pad, raised arch & broad forefoot ball (flat bottom at Y=0.0!)
-            cube(an[0], 1.25, an[2] + 0.35, 2.55, 2.25, 2.75, "body_flesh"),
-            cube(an[0], 0.95, an[2] - 1.85, 2.95, 1.90, 3.85, "body_flesh"),
-            cube(an[0], 0.85, an[2] - 3.65, 3.30, 1.70, 2.35, "dark_flesh"),
-            joint_cube((an[0] - 1.15, 0.95, an[2] - 4.4), (an[0] - 1.45, 0.36, an[2] - 6.9), 0.64, 0.70, "bloody_claws"),
-            joint_cube((an[0] - 0.38, 0.95, an[2] - 4.5), (an[0] - 0.45, 0.36, an[2] - 7.3), 0.68, 0.70, "bloody_claws"),
-            joint_cube((an[0] + 0.40, 0.95, an[2] - 4.5), (an[0] + 0.48, 0.36, an[2] - 7.2), 0.66, 0.70, "bloody_claws"),
-            joint_cube((an[0] + 1.15, 0.95, an[2] - 4.4), (an[0] + 1.42, 0.36, an[2] - 6.7), 0.60, 0.68, "bloody_claws"),
+            cube(an[0], 1.10, an[2] + 0.15, 1.95, 1.95, 2.35, "black_claws"),
+            cube(an[0], 0.85, an[2] - 1.85, 2.25, 1.65, 3.65, "black_claws"),
+            joint_cube((an[0] - 0.85, 0.82, an[2] - 3.6), (an[0] - 1.10, 0.32, an[2] - 6.3), 0.46, 0.50, "black_claws"),
+            joint_cube((an[0] - 0.28, 0.82, an[2] - 3.7), (an[0] - 0.34, 0.32, an[2] - 6.7), 0.48, 0.50, "black_claws"),
+            joint_cube((an[0] + 0.30, 0.82, an[2] - 3.7), (an[0] + 0.36, 0.32, an[2] - 6.6), 0.48, 0.50, "black_claws"),
+            joint_cube((an[0] + 0.85, 0.82, an[2] - 3.6), (an[0] + 1.08, 0.32, an[2] - 6.1), 0.44, 0.48, "black_claws"),
         ]
         bones.append({"name": f"{pref}_foot", "parent": f"{pref}_shin",
                       "pivot": [round(v, 3) for v in an], "cubes": ft_cubes})
@@ -1023,21 +1031,21 @@ def build_all_34_bedrock_animations(geo):
     def add(name, dur, keys, loop, fn, ag=True):
         ground_report[name] = sample_clip(name, dur, keys, loop, fn, auto_ground=ag)
 
-    # 1. idle — EERIE MOTIONLESS STATUE (arms hang straight DOWN dead limp at sides!)
+    # 1. idle — UNCANNY HUNCHED CORPSE STATUE (arms dead limp, subtle 8° cocked head stare & twitch!)
     def p_idle(t, sb):
         s = math.sin(t * 2 * math.pi); s2 = math.sin(t * 4 * math.pi)
-        tw = math.exp(-((t - 0.76) / 0.04) ** 2) * 14.0
-        sb("pelvis", 0 + s * 0.6, 0, 0, (0, 0, 0))
-        sb("spine_01", 2 + s * 1.0); sb("spine_02", 2 + s * 1.0)
-        sb("chest", 2 - s * 1.2, s * 1.2)
-        sb("neck", -3 + s * 1.0, -3 + tw * 0.4)
-        sb("head", -2, -4 + tw, s * 3.0)
-        sb("jaw", 10 + abs(s2) * 5 + tw * 0.3)
-        # Straight dead limp statue arms hanging right at his sides!
-        sb("L_upper_arm", -1 + s * 1.2, -3); sb("L_forearm", -3); sb("L_fingers", -4 + s2 * 3)
-        sb("R_upper_arm",  0 - s * 1.2,  3); sb("R_forearm", -3); sb("R_fingers", -4 - s2 * 3)
-        sb("L_thigh", -1); sb("L_shin", 2); sb("L_foot", -1)
-        sb("R_thigh", -1); sb("R_shin", 2); sb("R_foot", -1)
+        tw = math.exp(-((t - 0.76) / 0.032) ** 2) * 12.0
+        sb("pelvis", 2 + s * 0.7, 0, 0, (0, 0, 0))
+        sb("spine_01", 4 + s * 1.2); sb("spine_02", 5 + s * 1.2)
+        sb("chest", 5 - s * 1.4, -2.5 + s * 1.0)
+        sb("neck", -8 + s * 1.0, -4 + tw * 0.4)
+        sb("head", -7, -8.5 + tw, s * 2.5)
+        sb("jaw", 14 + abs(s2) * 5 + tw * 0.35)
+        # Straight dead limp corpse arms hanging right at his sides!
+        sb("L_upper_arm", -12 + s * 1.2, -3); sb("L_forearm", -4); sb("L_fingers", -8 + s2 * 4)
+        sb("R_upper_arm", -10 - s * 1.2,  3); sb("R_forearm", -4); sb("R_fingers", -8 - s2 * 4)
+        sb("L_thigh", -2); sb("L_shin", 4); sb("L_foot", -2)
+        sb("R_thigh", -2); sb("R_shin", 4); sb("R_foot", -2)
     add("idle", 3.0, 12, True, p_idle)
 
     # 2. stalk_walk — upright lanky mannequin stride, straight relaxed hanging pendulum arms!
@@ -1264,7 +1272,7 @@ def build_all_34_bedrock_animations(geo):
         Rs1 = _rot_mat_bed(s1_rx, 0, 0)
         Rs2 = _rot_mat_bed(s2_rx, 0, 0)
         Rch = _rot_mat_bed(ch_rx, -ch_rz, ch_ry)
-        p_pel = (0.0, pel_y, 0.4)
+        p_pel = (0.0, pel_y, b_piv["pelvis"][2])
         def chain(R0, T0, piv, Rl):
             d = _mv3(R0, (piv[0]-T0[0], piv[1]-T0[1], piv[2]-T0[2]))
             return _mat_mul3(R0, Rl), (T0[0]+d[0], T0[1]+d[1], T0[2]+d[2])
@@ -1723,18 +1731,18 @@ def build_packs():
     write_json(os.path.join(BP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.5 [Behavior]",
-            "description": "[v2.3.5] Чуть активнее (неожиданные спавны чаще без спама), фикс ползания через 1 блок, анатомия без палок, ровное плаванье кролем, 1024px, 34 анимации.",
+            "name": "Crimson Stalker v2.3.6 [Behavior]",
+            "description": "[v2.3.6] Полный редизайн жуткой модели (зловещая бледная трупная кожа, глубокие глаза с расширенными зрачками, пустая чёрная пасть без мультяшных клыков, сутулый силуэт), чуть активнее.",
             "uuid": BP_HEADER_UUID,
-            "version": [2, 3, 5],
+            "version": [2, 3, 6],
             "min_engine_version": [1, 21, 40],
         },
         "modules": [
-            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 5]},
-            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 5], "entry": "scripts/main.js"},
+            {"type": "data", "uuid": BP_DATA_UUID, "version": [2, 3, 6]},
+            {"type": "script", "language": "javascript", "uuid": BP_SCRIPT_UUID, "version": [2, 3, 6], "entry": "scripts/main.js"},
         ],
         "dependencies": [
-            {"uuid": RP_HEADER_UUID, "version": [2, 3, 5]},
+            {"uuid": RP_HEADER_UUID, "version": [2, 3, 6]},
             {"module_name": "@minecraft/server", "version": "1.15.0"},
         ],
     })
@@ -1742,13 +1750,13 @@ def build_packs():
     write_json(os.path.join(RP, "manifest.json"), {
         "format_version": 2,
         "header": {
-            "name": "Crimson Stalker v2.3.5 [Resources]",
-            "description": "[v2.3.5] Чуть активнее + фикс ползания через 1 блок (руки вперёд, ладони на полу), анатомическая 3D-скульптура, 1024px атлас, ровное плаванье, гуще туман.",
+            "name": "Crimson Stalker v2.3.6 [Resources]",
+            "description": "[v2.3.6] Полный хоррор-редизайн модели (аналоговый ужас, 512px лицо, глубокие глаза с тёмными зрачками, впалая грудь и сутулая спина без «палок» и пластиковых зубов), 34 анимации.",
             "uuid": RP_HEADER_UUID,
-            "version": [2, 3, 5],
+            "version": [2, 3, 6],
             "min_engine_version": [1, 21, 40],
         },
-        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 5]}],
+        "modules": [{"type": "resources", "uuid": RP_RES_UUID, "version": [2, 3, 6]}],
     })
 
     generate_entity_atlas(os.path.join(RP, "textures", "entity", "hollow_stalker.png"))
